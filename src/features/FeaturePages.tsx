@@ -6,7 +6,7 @@ import {
   BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
   Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users, Search, Pencil, Trash2, ListChecks
 } from "lucide-react";
-import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill, TaskItem } from "../components/ui";
+import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill } from "../components/ui";
 
 type TaskDraft = { title: string; category: string; priority: TaskPriority; dueDate: string };
 type FeaturePageProps = {
