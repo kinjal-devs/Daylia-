@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
-import { EmptyState, ProgressBar, SectionHeading } from "./components/ui";
+import { EmptyState, ProgressBar, SectionHeading, TaskItem } from "./components/ui";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
-  Check, CheckCheck, ChevronDown, Clock3, Coffee,
+  CheckCheck, ChevronDown, Clock3, Coffee,
   GraduationCap, LayoutDashboard, Menu, MessageCircle, MoreHorizontal,
   Plus, Search, Sparkles, Target, Users, X
 } from "lucide-react";
@@ -151,12 +151,7 @@ function App() {
               <SectionHeading eyebrow="YOUR LITTLE WINS" title="Today's tasks" action={<button className="text-action" onClick={() => setActiveNav("Tasks & goals")}>See all <ArrowRight size={15} /></button>} />
               <div className="task-list">
                 {tasks.slice(0, 5).map((task) => (
-                  <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}>
-                    <button className={`task-check ${task.done ? "checked" : ""}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? "Mark incomplete" : "Mark complete"}>{task.done && <Check size={14} />}</button>
-                    <div className="task-copy"><strong>{task.title}</strong><span>{task.course}</span></div>
-                    <span className="task-time">{task.time}</span>
-                    <span className={`task-dot dot-${task.tone}`} />
-                  </div>
+                  <TaskItem key={task.id} title={task.title} subtitle={task.course} time={task.time} tone={task.tone} done={task.done} onToggle={() => toggleTask(task.id)} />
                 ))}
                 {tasks.length === 0 && <EmptyState title="A fresh page." description="Add your first task and make a little progress today." />}
               </div>
