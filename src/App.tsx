@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { EmptyState, ProgressBar, SectionHeading } from "./components/ui";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
   Check, CheckCheck, ChevronDown, Clock3, Coffee,
@@ -135,7 +136,7 @@ function App() {
               <div className="stat-top"><span className="stat-icon"><CheckCheck size={18} /></span><span className="stat-label">TASKS COMPLETED</span></div>
               <div className="stat-value">{String(completed).padStart(2, "0")}<span> / {String(tasks.length).padStart(2, "0")}</span></div>
               <div className="stat-foot">You're finding your rhythm <ArrowRight size={15} /></div>
-              <div className="mini-progress"><span style={{ width: `${progress}%` }} /></div>
+              <div className="mini-progress"><ProgressBar value={progress} label="Tasks completed" /></div>
             </article>
             <article className="stat-card stat-blue">
               <div className="stat-top"><span className="stat-icon"><Clock3 size={18} /></span><span className="stat-label">NEXT UP</span></div>
@@ -147,10 +148,7 @@ function App() {
 
           <div className="content-grid">
             <section className="panel tasks-panel">
-              <div className="panel-heading">
-                <div><div className="eyebrow small-eyebrow">YOUR LITTLE WINS</div><h2>Today's tasks</h2></div>
-                <button className="text-action" onClick={() => setActiveNav("Tasks & goals")}>See all <ArrowRight size={15} /></button>
-              </div>
+              <SectionHeading eyebrow="YOUR LITTLE WINS" title="Today's tasks" action={<button className="text-action" onClick={() => setActiveNav("Tasks & goals")}>See all <ArrowRight size={15} /></button>} />
               <div className="task-list">
                 {tasks.slice(0, 5).map((task) => (
                   <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}>
@@ -160,7 +158,7 @@ function App() {
                     <span className={`task-dot dot-${task.tone}`} />
                   </div>
                 ))}
-                {tasks.length === 0 && <p className="empty-state">A fresh page. Add your first task.</p>}
+                {tasks.length === 0 && <EmptyState title="A fresh page." description="Add your first task and make a little progress today." />}
               </div>
               {showAddTask ? (
                 <form className="add-task-form" onSubmit={(event) => { event.preventDefault(); addTask(); }}>
@@ -174,10 +172,7 @@ function App() {
             </section>
 
             <section className="panel week-panel">
-              <div className="panel-heading">
-                <div><div className="eyebrow small-eyebrow">A WEEK AT A GLANCE</div><h2>Your week</h2></div>
-                <button className="icon-button subtle-more" aria-label="More calendar options"><MoreHorizontal size={20} /></button>
-              </div>
+              <SectionHeading eyebrow="A WEEK AT A GLANCE" title="Your week" action={<button className="icon-button subtle-more" aria-label="More calendar options"><MoreHorizontal size={20} /></button>} />
               <div className="week-strip">
                 {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}
               </div>
