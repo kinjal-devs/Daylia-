@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { EmptyState, ProgressBar, SectionHeading, TaskItem } from "./components/ui";
+import FeaturePages from "./features/FeaturePages";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
   CheckCheck, ChevronDown, Clock3, Coffee,
@@ -78,8 +79,8 @@ function App() {
         <div className="sidebar-divider" />
         <div className="workspace-label">YOUR WELLBEING</div>
         <nav className="main-nav">
-          <button className="nav-link" onClick={() => setActiveNav("Wellbeing")}><Activity size={18} /><span>Wellbeing</span></button>
-          <button className="nav-link" onClick={() => setActiveNav("My community")}><MessageCircle size={18} /><span>My community</span></button>
+          <button className={`nav-link ${activeNav === "Wellbeing" ? "active" : ""}`} onClick={() => setActiveNav("Wellbeing")}><Activity size={18} /><span>Wellbeing</span></button>
+          <button className={`nav-link ${activeNav === "My community" ? "active" : ""}`} onClick={() => setActiveNav("My community")}><MessageCircle size={18} /><span>My community</span></button>
         </nav>
 
         <div className="sidebar-spacer" />
@@ -89,7 +90,7 @@ function App() {
           <span className="quote-author">A DAYLIA REMINDER</span>
           <div className="quote-orbit orbit-one" /><div className="quote-orbit orbit-two" />
         </div>
-        <button className="profile-button" onClick={() => setActiveNav("My profile")}>
+        <button className={`profile-button ${activeNav === "My profile" ? "profile-active" : ""}`} onClick={() => setActiveNav("My profile")}>
           <div className="avatar">K</div>
           <div className="profile-copy"><strong>Your profile</strong><span>Make it your own</span></div>
           <MoreHorizontal size={19} />
@@ -111,7 +112,7 @@ function App() {
           </div>
         </header>
 
-        <div className="page-content">
+        {activeNav === "Overview" ? (<div className="page-content">
           <section className="welcome-row">
             <div>
               <div className="eyebrow"><span className="eyebrow-line" /> MONDAY, DECEMBER 16, 2026</div>
@@ -199,7 +200,7 @@ function App() {
           </section>
 
           <footer className="page-footer"><span>DAYLIA <i>✳</i> YOUR DAY. YOUR WORLD. YOUR GROWTH.</span><span>Made for the journey, not just the destination.</span></footer>
-        </div>
+        </div>) : <FeaturePages page={activeNav} />}
       </main>
     </div>
   );
