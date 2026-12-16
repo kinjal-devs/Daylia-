@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Daylia — College Life, Made Calmer",
+  "short_name": "Daylia",
+  "description": "A calmer space to organise college life, studies, tasks and campus moments.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f8f3ec",
+  "theme_color": "#f8f3ec",
+  "categories": ["education", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/daylia-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
