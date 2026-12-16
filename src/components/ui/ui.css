@@ -1,0 +1,27 @@
+.daylia-button {
+  min-height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 14px; border: 1px solid transparent; border-radius: var(--daylia-radius-sm);
+  background: var(--daylia-charcoal); color: #fffaf6; font-size: 11px; font-weight: 600;
+  transition: transform var(--daylia-motion), background var(--daylia-motion), box-shadow var(--daylia-motion);
+}
+.daylia-button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(52,49,58,.12); }
+.daylia-button:active { transform: translateY(0); }
+.daylia-button.tone-rose { background: var(--daylia-blush); color: #493940; }
+.daylia-button.tone-sage { background: var(--daylia-sage); color: #425b48; }
+.daylia-button.tone-lavender { background: var(--daylia-lavender); color: #554b69; }
+.daylia-button.tone-quiet { background: transparent; color: var(--daylia-rose-ink); border-color: var(--daylia-line); }
+.daylia-icon-button { width: 35px; height: 35px; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #6f6971; transition: background var(--daylia-motion), color var(--daylia-motion); }
+.daylia-icon-button:hover { background: #eee6e1; color: var(--daylia-charcoal); }
+.daylia-card { min-width: 0; padding: 21px 22px 17px; border: 1px solid #eee7df; border-radius: var(--daylia-radius-lg); background: var(--daylia-paper); box-shadow: var(--daylia-shadow-soft); }
+.daylia-eyebrow { color: #b08b91; font-size: 8px; font-weight: 700; letter-spacing: 1.35px; line-height: 1.4; }
+.daylia-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 17px; }
+.daylia-section-heading h2 { margin: 6px 0 0; color: var(--daylia-charcoal); font: 600 22px "Playfair Display", serif; }
+.daylia-section-action { flex: 0 0 auto; }
+.daylia-progress { width: 100%; height: 5px; overflow: hidden; border-radius: 99px; background: rgba(75,65,51,.14); }
+.daylia-progress span { display: block; height: 100%; border-radius: inherit; background: #71604f; transition: width 240ms ease; }
+.daylia-empty-state { display: grid; justify-items: center; gap: 7px; padding: 25px 12px; color: var(--daylia-charcoal); text-align: center; }
+.daylia-empty-mark { color: #bd8d9c; font-size: 24px; }
+.daylia-empty-state strong { font: 600 16px "Playfair Display", serif; }
+.daylia-empty-state p { max-width: 260px; margin: 0; color: var(--daylia-muted); font-size: 10px; line-height: 1.5; }
+.daylia-pill { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: 99px; font-size: 9px; font-weight: 700; }
+.pill-rose { background: #f5e1e5; color: #956575; }.pill-sage { background: #e4eee2; color: #5e7862; }.pill-lavender { background: #ece8f5; color: #74658f; }.pill-butter { background: #f8f0d4; color: #8a7540; }
