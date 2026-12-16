@@ -1,0 +1,26 @@
+:root {
+  /* Daylia — shared design tokens */
+  --daylia-ivory: #f8f3ec;
+  --daylia-paper: #fffdf9;
+  --daylia-charcoal: #34313a;
+  --daylia-sidebar: #302e35;
+  --daylia-muted: #89838a;
+  --daylia-line: #e9e1d9;
+  --daylia-blush: #f2c9d2;
+  --daylia-butter: #f5e3a8;
+  --daylia-lavender: #dcd5f0;
+  --daylia-sage: #d5e4d5;
+  --daylia-powder: #cfe0ed;
+  --daylia-rose-ink: #a66f80;
+  --daylia-radius-sm: 8px;
+  --daylia-radius-md: 12px;
+  --daylia-radius-lg: 14px;
+  --daylia-shadow-soft: 0 5px 20px rgba(71, 55, 43, .035);
+  --daylia-space-1: 4px;
+  --daylia-space-2: 8px;
+  --daylia-space-3: 12px;
+  --daylia-space-4: 16px;
+  --daylia-space-5: 20px;
+  --daylia-space-6: 24px;
+  --daylia-motion: 180ms ease;
+}
