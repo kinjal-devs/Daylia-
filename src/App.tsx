@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
-  Check, CheckCheck, ChevronDown, CircleHelp, Clock3, Coffee, Compass,
+  Check, CheckCheck, ChevronDown, Clock3, Coffee,
   GraduationCap, LayoutDashboard, Menu, MessageCircle, MoreHorizontal,
-  Plus, Search, Settings2, Sparkles, Target, Users, X
+  Plus, Search, Sparkles, Target, Users, X
 } from "lucide-react";
 
 type Task = { id: number; title: string; course: string; time: string; done: boolean; tone: string };
