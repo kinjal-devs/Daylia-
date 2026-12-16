@@ -40,9 +40,12 @@ function App() {
   const [mobileNav, setMobileNav] = useState(false);
   const [selectedDay, setSelectedDay] = useState("16");
   const [searchOpen, setSearchOpen] = useState(false);
+  const [quickSearch, setQuickSearch] = useState("");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
 
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const progress = Math.round((completed / tasks.length) * 100) || 0;
+  const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
 
   const addTask = () => {
     if (!newTask.trim()) return;
@@ -111,10 +114,11 @@ function App() {
           <div className="breadcrumb"><span>My space</span><span className="breadcrumb-slash">/</span><strong>{activeNav}</strong></div>
           <div className="topbar-actions">
             <button className={`icon-button search-toggle ${searchOpen ? "selected" : ""}`} onClick={() => setSearchOpen(!searchOpen)} aria-label="Search"><Search size={19} /></button>
-            {searchOpen && <input className="quick-search" autoFocus placeholder="Search your Daylia..." />}
-            <button className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
+            {searchOpen && <input className="quick-search" autoFocus value={quickSearch} onChange={(event) => setQuickSearch(event.target.value)} placeholder="Search tasks..." aria-label="Search tasks" />}
+            <button className={`icon-button notification-button ${notificationsOpen ? "selected" : ""}`} aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} /><i /></button>
+            {notificationsOpen && <div className="notification-popover"><strong>Your little reminders</strong><p>{tasks.filter((task) => !task.done).length ? `You have ${tasks.filter((task) => !task.done).length} tasks still waiting for you.` : "Your task list is all caught up."}</p><button onClick={() => { setActiveNav("Tasks & goals"); setNotificationsOpen(false); }}>View tasks <ArrowRight size={14} /></button></div>}
             <div className="topbar-divider" />
-            <button className="date-chip"><CalendarDays size={15} /> Monday, 16 Dec <ChevronDown size={14} /></button>
+            <button className="date-chip" onClick={() => setActiveNav("Timetable")}><CalendarDays size={15} /> Monday, 16 Dec <ChevronDown size={14} /></button>
           </div>
         </header>
 
@@ -157,10 +161,11 @@ function App() {
             <section className="panel tasks-panel">
               <SectionHeading eyebrow="YOUR LITTLE WINS" title="Today's tasks" action={<button className="text-action" onClick={() => setActiveNav("Tasks & goals")}>See all <ArrowRight size={15} /></button>} />
               <div className="task-list">
-                {tasks.slice(0, 5).map((task) => (
+                {visibleTasks.slice(0, 5).map((task) => (
                   <TaskItem key={task.id} title={task.title} subtitle={task.course} time={task.time} tone={task.tone} done={task.done} onToggle={() => toggleTask(task.id)} />
                 ))}
                 {tasks.length === 0 && <EmptyState title="A fresh page." description="Add your first task and make a little progress today." />}
+                {tasks.length > 0 && visibleTasks.length === 0 && <EmptyState title="No matching tasks." description="Try another word or clear your search." />}
               </div>
               {showAddTask ? (
                 <form className="add-task-form" onSubmit={(event) => { event.preventDefault(); addTask(); }}>
@@ -174,7 +179,7 @@ function App() {
             </section>
 
             <section className="panel week-panel">
-              <SectionHeading eyebrow="A WEEK AT A GLANCE" title="Your week" action={<button className="icon-button subtle-more" aria-label="More calendar options"><MoreHorizontal size={20} /></button>} />
+              <SectionHeading eyebrow="A WEEK AT A GLANCE" title="Your week" action={<button className="icon-button subtle-more" aria-label="Open full timetable" onClick={() => setActiveNav("Timetable")}><MoreHorizontal size={20} /></button>} />
               <div className="week-strip">
                 {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}
               </div>
