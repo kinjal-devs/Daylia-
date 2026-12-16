@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import {
-  BookOpen, CalendarDays, CheckCircle2, Clock3, Coffee, GraduationCap,
+  BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
   Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users
 } from "lucide-react";
 import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill } from "../components/ui";
