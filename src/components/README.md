@@ -12,5 +12,6 @@ Import reusable interface primitives from `src/components/ui`.
 | `ProgressBar` | Accessible progress indicator |
 | `EmptyState` | Calm guidance for a section with no content |
 | `StatusPill` | Small semantic status label |
+| `TaskItem` | Interactive task row with completion state |
 
 All components use the Daylia tokens in `src/styles/tokens.css`. Feature screens should compose these primitives rather than inventing new one-off visual treatments.
