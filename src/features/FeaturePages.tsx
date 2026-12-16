@@ -1,13 +1,21 @@
 import { useMemo, useState } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
-import type { DayliaTask } from "./overview/types";
+import type { DayliaTask, TaskPriority, TaskSubtask } from "./overview/types";
 import {
   BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
-  Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users
+  Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users, Search, Pencil, Trash2, ListChecks, X
 } from "lucide-react";
 import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill, TaskItem } from "../components/ui";
 
-type FeaturePageProps = { page: string; tasks: DayliaTask[]; onToggleTask: (id: number) => void; onAddTask: (title: string) => void };
+type TaskDraft = { title: string; category: string; priority: TaskPriority; dueDate: string };
+type FeaturePageProps = {
+  page: string;
+  tasks: DayliaTask[];
+  onToggleTask: (id: number) => void;
+  onAddTask: (draft: TaskDraft) => void;
+  onUpdateTask: (id: number, updates: Partial<DayliaTask>) => void;
+  onDeleteTask: (id: number) => void;
+};
 
 const courses = [
   { name: "Data Structures", code: "CS204", detail: "Core subject · 4 credits", progress: 68, tone: "lavender" as const, next: "Linked lists · Wednesday" },
@@ -36,11 +44,20 @@ function PageIntro({ kicker, title, subtitle, icon: Icon }: { kicker: string; ti
   return <div className="feature-intro"><div><Eyebrow><span className="eyebrow-line" /> {kicker}</Eyebrow><h1>{title}</h1><p>{subtitle}</p></div><div className="feature-intro-icon"><Icon size={27} strokeWidth={1.5} /></div></div>;
 }
 
-export default function FeaturePages({ page, tasks, onToggleTask, onAddTask }: FeaturePageProps) {
+export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onUpdateTask, onDeleteTask }: FeaturePageProps) {
   const [selectedDay, setSelectedDay] = useState("16");
   const [goal, setGoal] = useState("");
   const [goals, setGoals] = usePersistentState<string[]>("daylia.goals.v1", ["Study for 30 minutes without distractions", "Review this week's lecture notes"]);
   const [taskDraft, setTaskDraft] = useState("");
+  const [taskCategory, setTaskCategory] = useState("College");
+  const [taskPriority, setTaskPriority] = useState<TaskPriority>("medium");
+  const [taskDueDate, setTaskDueDate] = useState("");
+  const [taskFilter, setTaskFilter] = useState<"all" | "pending" | "completed" | "overdue">("all");
+  const [taskSearch, setTaskSearch] = useState("");
+  const [expandedTask, setExpandedTask] = useState<number | null>(null);
+  const [subtaskDrafts, setSubtaskDrafts] = useState<Record<number, string>>({});
+  const [editingTask, setEditingTask] = useState<number | null>(null);
+  const [editDraft, setEditDraft] = useState<TaskDraft>({ title: "", category: "College", priority: "medium", dueDate: "" });
   const [joined, setJoined] = usePersistentState<string[]>("daylia.saved-events.v1", []);
   const [reflection, setReflection] = usePersistentState<string>("daylia.reflection.v1", "");
   const [savedReflection, setSavedReflection] = usePersistentState<string>("daylia.saved-reflection.v1", "");
@@ -67,12 +84,139 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask }: F
     <div className="feature-tip"><Sparkles size={17} /><span>Leave a little space between classes for travel, snacks and unexpected things.</span></div>
   </div>;
 
-  if (page === "Tasks & goals") return <div className="page-content feature-page">
-    <PageIntro kicker="ONE STEP AT A TIME" title="Tasks & goals" subtitle="Turn the big things into small, doable next steps." icon={CheckCircle2} />
-    <Card className="goal-summary"><div><Eyebrow>YOUR PERSONAL MOMENTUM</Eyebrow><h2>{completedGoals} of {goals.length} goals completed</h2><p>Progress is progress, however small.</p></div><div className="goal-summary-progress"><strong>{goals.length ? Math.round(completedGoals / goals.length * 100) : 0}%</strong><ProgressBar value={goals.length ? completedGoals / goals.length * 100 : 0} /></div></Card>
-    <Card><SectionHeading eyebrow="SHARED WITH YOUR OVERVIEW" title="Your task list" /><div className="shared-task-list">{tasks.length ? tasks.map((task) => <TaskItem key={task.id} title={task.title} subtitle={task.course} time={task.time} tone={task.tone} done={task.done} onToggle={() => onToggleTask(task.id)} />) : <EmptyState title="Nothing on your list yet." description="Add a task here or from your Overview." />}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (taskDraft.trim()) { onAddTask(taskDraft); setTaskDraft(""); } }}><input value={taskDraft} onChange={(event) => setTaskDraft(event.target.value)} placeholder="Add a task to your shared list..." /><Button type="submit" tone="rose"><Plus size={15} /> Add task</Button></form><SectionHeading eyebrow="YOUR PERSONAL PRIORITIES" title="A little list, a lot of possibility" /><div className="goal-list">{goals.map((item, index) => <button key={index} className={"goal-row " + (item.startsWith("✓ ") ? "goal-done" : "")} onClick={() => setGoals((current) => current.map((goalItem, i) => i === index ? (goalItem.startsWith("✓ ") ? goalItem.slice(2) : "✓ " + goalItem) : goalItem))}><span className="goal-check">{item.startsWith("✓ ") ? "✓" : ""}</span><span>{item.replace(/^✓ /, "")}</span></button>)}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) { setGoals((items) => [...items, goal.trim()]); setGoal(""); } }}><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Add a small, achievable goal..." /><Button type="submit" tone="rose"><Plus size={15} /> Add goal</Button></form></Card>
-    <div className="feature-tip"><Target size={17} /><span>Try choosing just three priorities for a day. You can always add more later.</span></div>
-  </div>;
+  if (page === "Tasks & goals") {
+    const today = new Date().toISOString().slice(0, 10);
+    const completedTasks = tasks.filter((task) => task.done).length;
+    const overdueTasks = tasks.filter((task) => !task.done && task.dueDate && task.dueDate < today).length;
+    const filteredTasks = tasks.filter((task) => {
+      const matchesSearch = `${task.title} ${task.course} ${task.category ?? ""}`.toLowerCase().includes(taskSearch.toLowerCase());
+      const matchesFilter = taskFilter === "all"
+        || (taskFilter === "pending" && !task.done)
+        || (taskFilter === "completed" && task.done)
+        || (taskFilter === "overdue" && !task.done && Boolean(task.dueDate) && task.dueDate! < today);
+      return matchesSearch && matchesFilter;
+    });
+    const formatDueDate = (value?: string) => value
+      ? new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })
+      : "No deadline";
+
+    const submitTask = (event: React.FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      if (!taskDraft.trim()) return;
+      onAddTask({ title: taskDraft.trim(), category: taskCategory, priority: taskPriority, dueDate: taskDueDate });
+      setTaskDraft("");
+      setTaskDueDate("");
+      setTaskPriority("medium");
+      setTaskCategory("College");
+    };
+
+    const beginEdit = (task: DayliaTask) => {
+      setEditingTask(task.id);
+      setEditDraft({
+        title: task.title,
+        category: task.category ?? task.course ?? "College",
+        priority: task.priority ?? "medium",
+        dueDate: task.dueDate ?? "",
+      });
+    };
+
+    const saveEdit = (id: number) => {
+      if (!editDraft.title.trim()) return;
+      onUpdateTask(id, {
+        title: editDraft.title.trim(),
+        course: editDraft.category,
+        category: editDraft.category,
+        priority: editDraft.priority,
+        dueDate: editDraft.dueDate,
+        time: editDraft.dueDate ? `Due ${editDraft.dueDate}` : "Anytime",
+        tone: editDraft.priority === "high" ? "pink" : editDraft.priority === "medium" ? "yellow" : "blue",
+      });
+      setEditingTask(null);
+    };
+
+    const addSubtask = (task: DayliaTask) => {
+      const title = (subtaskDrafts[task.id] ?? "").trim();
+      if (!title) return;
+      const subtasks: TaskSubtask[] = [...(task.subtasks ?? []), { id: Date.now(), title, done: false }];
+      onUpdateTask(task.id, { subtasks });
+      setSubtaskDrafts((current) => ({ ...current, [task.id]: "" }));
+    };
+
+    const toggleSubtask = (task: DayliaTask, subtaskId: number) => {
+      onUpdateTask(task.id, {
+        subtasks: (task.subtasks ?? []).map((item) => item.id === subtaskId ? { ...item, done: !item.done } : item),
+      });
+    };
+
+    return <div className="page-content feature-page">
+      <PageIntro kicker="ONE STEP AT A TIME" title="Tasks & goals" subtitle="Turn the big things into small, doable next steps." icon={CheckCircle2} />
+      <Card className="goal-summary"><div><Eyebrow>YOUR PERSONAL MOMENTUM</Eyebrow><h2>{completedGoals} of {goals.length} goals completed</h2><p>Progress is progress, however small.</p></div><div className="goal-summary-progress"><strong>{goals.length ? Math.round(completedGoals / goals.length * 100) : 0}%</strong><ProgressBar value={goals.length ? completedGoals / goals.length * 100 : 0} /></div></Card>
+      <Card className="task-manager-card">
+        <SectionHeading eyebrow="SHARED WITH YOUR OVERVIEW" title="Your task list" />
+        <div className="task-summary-strip">
+          <div><strong>{tasks.length}</strong><span>All tasks</span></div>
+          <div><strong>{tasks.length - completedTasks}</strong><span>To do</span></div>
+          <div><strong>{completedTasks}</strong><span>Completed</span></div>
+          <div><strong>{overdueTasks}</strong><span>Overdue</span></div>
+        </div>
+        <div className="task-tools">
+          <label className="task-search"><Search size={15} /><input value={taskSearch} onChange={(event) => setTaskSearch(event.target.value)} placeholder="Find a task..." aria-label="Search tasks" /></label>
+          <div className="task-filter-row" aria-label="Filter tasks">
+            {(["all", "pending", "completed", "overdue"] as const).map((filter) => <button key={filter} type="button" className={taskFilter === filter ? "task-filter active" : "task-filter"} onClick={() => setTaskFilter(filter)}>{filter === "all" ? "All" : filter === "pending" ? "To do" : filter === "completed" ? "Done" : "Overdue"}</button>)}
+          </div>
+        </div>
+        <div className="shared-task-list enhanced-task-list">
+          {filteredTasks.length ? filteredTasks.map((task) => {
+            const subtasks = task.subtasks ?? [];
+            const doneSubtasks = subtasks.filter((item) => item.done).length;
+            return <div className={`planning-task ${task.done ? "planning-task-done" : ""}`} key={task.id}>
+              <div className="planning-task-main">
+                <button className={`task-check ${task.done ? "checked" : ""}`} onClick={() => onToggleTask(task.id)} aria-label={task.done ? "Mark task incomplete" : "Mark task complete"}>{task.done ? "✓" : ""}</button>
+                <div className="planning-task-copy">
+                  <strong>{task.title}</strong>
+                  <span>{task.category ?? task.course ?? "College"} · {task.dueDate ? `Due ${formatDueDate(task.dueDate)}` : "No deadline"}</span>
+                  <div className="planning-task-tags">
+                    <span className={`priority-tag priority-${task.priority ?? "medium"}`}>{task.priority ?? "medium"} priority</span>
+                    {subtasks.length > 0 && <span className="subtask-count"><ListChecks size={12} /> {doneSubtasks}/{subtasks.length}</span>}
+                  </div>
+                </div>
+                <div className="planning-task-actions">
+                  <button type="button" className="task-action-button" aria-label="Show checklist" title="Show checklist" onClick={() => setExpandedTask(expandedTask === task.id ? null : task.id)}><ListChecks size={15} /></button>
+                  <button type="button" className="task-action-button" aria-label="Edit task" title="Edit task" onClick={() => beginEdit(task)}><Pencil size={14} /></button>
+                  <button type="button" className="task-action-button task-delete-button" aria-label="Delete task" title="Delete task" onClick={() => { if (window.confirm("Delete this task?")) onDeleteTask(task.id); }}><Trash2 size={14} /></button>
+                </div>
+              </div>
+              {editingTask === task.id && <form className="task-edit-form" onSubmit={(event) => { event.preventDefault(); saveEdit(task.id); }}>
+                <input value={editDraft.title} onChange={(event) => setEditDraft((draft) => ({ ...draft, title: event.target.value }))} aria-label="Task title" />
+                <select value={editDraft.category} onChange={(event) => setEditDraft((draft) => ({ ...draft, category: event.target.value }))}><option>College</option><option>Assignment</option><option>Study</option><option>Practical</option><option>Revision</option><option>Personal</option></select>
+                <select value={editDraft.priority} onChange={(event) => setEditDraft((draft) => ({ ...draft, priority: event.target.value as TaskPriority }))}><option value="low">Low priority</option><option value="medium">Medium priority</option><option value="high">High priority</option></select>
+                <input type="date" value={editDraft.dueDate} onChange={(event) => setEditDraft((draft) => ({ ...draft, dueDate: event.target.value }))} aria-label="Due date" />
+                <Button type="submit" tone="rose">Save changes</Button><Button type="button" tone="quiet" onClick={() => setEditingTask(null)}>Cancel</Button>
+              </form>}
+              {expandedTask === task.id && <div className="subtask-panel">
+                {subtasks.map((subtask) => <label className={subtask.done ? "subtask-row subtask-done" : "subtask-row"} key={subtask.id}><input type="checkbox" checked={subtask.done} onChange={() => toggleSubtask(task, subtask.id)} /><span>{subtask.title}</span></label>)}
+                <form className="subtask-add-form" onSubmit={(event) => { event.preventDefault(); addSubtask(task); }}>
+                  <input value={subtaskDrafts[task.id] ?? ""} onChange={(event) => setSubtaskDrafts((current) => ({ ...current, [task.id]: event.target.value }))} placeholder="Add a smaller step..." aria-label="New subtask" />
+                  <button type="submit" aria-label="Add subtask"><Plus size={15} /></button>
+                </form>
+              </div>}
+            </div>;
+          }) : <EmptyState title="No tasks in this view." description="Try another filter or add something to your list." />}
+        </div>
+        <form className="feature-inline-form enhanced-task-form" onSubmit={submitTask}>
+          <input value={taskDraft} onChange={(event) => setTaskDraft(event.target.value)} placeholder="What would you like to get done?" aria-label="New task title" />
+          <select value={taskCategory} onChange={(event) => setTaskCategory(event.target.value)} aria-label="Task category"><option>College</option><option>Assignment</option><option>Study</option><option>Practical</option><option>Revision</option><option>Personal</option></select>
+          <select value={taskPriority} onChange={(event) => setTaskPriority(event.target.value as TaskPriority)} aria-label="Task priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+          <label className="task-date-field"><CalendarDays size={14} /><input type="date" value={taskDueDate} onChange={(event) => setTaskDueDate(event.target.value)} aria-label="Due date" /></label>
+          <Button type="submit" tone="rose"><Plus size={15} /> Add task</Button>
+        </form>
+        <SectionHeading eyebrow="YOUR PERSONAL PRIORITIES" title="A little list, a lot of possibility" />
+        <div className="goal-list">{goals.map((item, index) => <button key={index} className={"goal-row " + (item.startsWith("✓ ") ? "goal-done" : "")} onClick={() => setGoals((current) => current.map((goalItem, i) => i === index ? (goalItem.startsWith("✓ ") ? goalItem.slice(2) : "✓ " + goalItem) : goalItem))}><span className="goal-check">{item.startsWith("✓ ") ? "✓" : ""}</span><span>{item.replace(/^✓ /, "")}</span></button>)}</div>
+        <form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) { setGoals((items) => [...items, goal.trim()]); setGoal(""); } }}><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Add a small, achievable goal..." /><Button type="submit" tone="rose"><Plus size={15} /> Add goal</Button></form>
+      </Card>
+      <div className="feature-tip"><Target size={17} /><span>Choose a few priorities, break bigger work into smaller steps, and move unfinished tasks when you're ready.</span></div>
+    </div>;
+  }
 
   if (page === "Campus life") return <div className="page-content feature-page">
     <PageIntro kicker="LIFE BETWEEN THE LECTURES" title="Campus life" subtitle="Discover small moments, shared interests and things happening around campus." icon={Users} />
