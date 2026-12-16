@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { EmptyState, ProgressBar, SectionHeading, TaskItem } from "./components/ui";
 import FeaturePages from "./features/FeaturePages";
+import { usePersistentState } from "./hooks/usePersistentState";
+import type { DayliaTask } from "./features/overview/types";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
   CheckCheck, ChevronDown, Clock3, Coffee,
@@ -19,7 +21,7 @@ const navItems: NavItem[] = [
   { label: "Campus life", icon: Users },
 ];
 
-const initialTasks: Task[] = [
+const initialTasks: DayliaTask[] = [
   { id: 1, title: "Finish the research notes", course: "Environmental Studies", time: "10:30 AM", done: false, tone: "lavender" },
   { id: 2, title: "Revise chapter four", course: "Data Structures", time: "12:00 PM", done: false, tone: "yellow" },
   { id: 3, title: "Submit design assignment", course: "UI / UX Studio", time: "4:00 PM", done: true, tone: "pink" },
@@ -33,7 +35,7 @@ const week = [
 
 function App() {
   const [activeNav, setActiveNav] = useState("Overview");
-  const [tasks, setTasks] = useState(initialTasks);
+  const [tasks, setTasks] = usePersistentState<DayliaTask[]>("daylia.tasks.v1", initialTasks);
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTask, setNewTask] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
@@ -53,7 +55,7 @@ function App() {
     setShowAddTask(false);
   };
 
-  const toggleTask = (id: number) => {
+  const addFeatureTask = (title: string) => {\n    if (!title.trim()) return;\n    setTasks((current) => [...current, { id: Date.now(), title: title.trim(), course: "Personal", time: "Today", done: false, tone: "blue" }]);\n  };\n\n  const toggleTask = (id: number) => {
     setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task));
   };
 
@@ -200,7 +202,7 @@ function App() {
           </section>
 
           <footer className="page-footer"><span>DAYLIA <i>✳</i> YOUR DAY. YOUR WORLD. YOUR GROWTH.</span><span>Made for the journey, not just the destination.</span></footer>
-        </div>) : <FeaturePages page={activeNav} />}
+        </div>) : <FeaturePages page={activeNav} tasks={tasks} onToggleTask={toggleTask} onAddTask={addFeatureTask} />}
       </main>
     </div>
   );
