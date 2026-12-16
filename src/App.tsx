@@ -27,10 +27,32 @@ const initialTasks: DayliaTask[] = [
 ];
 
 const week = [
-  { day: "MON", date: "16", active: true }, { day: "TUE", date: "17" },
+  { day: "MON", date: "16" }, { day: "TUE", date: "17" },
   { day: "WED", date: "18" }, { day: "THU", date: "19" },
   { day: "FRI", date: "20" }, { day: "SAT", date: "21" }, { day: "SUN", date: "22" },
 ];
+
+const overviewSchedule: Record<string, { time: string; period: string; title: string; detail: string; duration: string; tone: string }[]> = {
+  "16": [
+    { time: "11:30", period: "AM", title: "Data Structures", detail: "Lecture · Room 204", duration: "1 hr", tone: "lavender" },
+    { time: "02:00", period: "PM", title: "UI / UX Studio", detail: "Workshop · Design Lab", duration: "90 min", tone: "yellow" },
+  ],
+  "17": [
+    { time: "10:00", period: "AM", title: "Environmental Studies", detail: "Lecture · Room 108", duration: "1 hr", tone: "lavender" },
+    { time: "01:00", period: "PM", title: "Mathematics II", detail: "Lecture · Hall 3", duration: "1 hr", tone: "yellow" },
+  ],
+  "18": [
+    { time: "09:30", period: "AM", title: "Data Structures", detail: "Lecture · Room 204", duration: "1 hr", tone: "lavender" },
+    { time: "12:00", period: "PM", title: "Library study hour", detail: "Central library", duration: "1 hr", tone: "yellow" },
+  ],
+  "19": [{ time: "11:00", period: "AM", title: "UI / UX Studio", detail: "Workshop · Design Lab", duration: "90 min", tone: "lavender" }],
+  "20": [
+    { time: "10:00", period: "AM", title: "Environmental Studies", detail: "Lecture · Room 108", duration: "1 hr", tone: "lavender" },
+    { time: "01:30", period: "PM", title: "Mathematics II", detail: "Lecture · Hall 3", duration: "1 hr", tone: "yellow" },
+  ],
+  "21": [],
+  "22": [],
+};
 
 function App() {
   const [activeNav, setActiveNav] = useState("Overview");
@@ -46,6 +68,7 @@ function App() {
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const progress = Math.round((completed / tasks.length) * 100) || 0;
   const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
+  const selectedSchedule = overviewSchedule[selectedDay] ?? [];
 
   const addTask = () => {
     if (!newTask.trim()) return;
@@ -88,8 +111,8 @@ function App() {
         <div className="sidebar-divider" />
         <div className="workspace-label">YOUR WELLBEING</div>
         <nav className="main-nav">
-          <button className={`nav-link ${activeNav === "Wellbeing" ? "active" : ""}`} onClick={() => setActiveNav("Wellbeing")}><Activity size={18} /><span>Wellbeing</span></button>
-          <button className={`nav-link ${activeNav === "My community" ? "active" : ""}`} onClick={() => setActiveNav("My community")}><MessageCircle size={18} /><span>My community</span></button>
+          <button className={`nav-link ${activeNav === "Wellbeing" ? "active" : ""}`} onClick={() => { setActiveNav("Wellbeing"); setMobileNav(false); }}><Activity size={18} /><span>Wellbeing</span></button>
+          <button className={`nav-link ${activeNav === "My community" ? "active" : ""}`} onClick={() => { setActiveNav("My community"); setMobileNav(false); }}><MessageCircle size={18} /><span>My community</span></button>
         </nav>
 
         <div className="sidebar-spacer" />
@@ -99,7 +122,7 @@ function App() {
           <span className="quote-author">A DAYLIA REMINDER</span>
           <div className="quote-orbit orbit-one" /><div className="quote-orbit orbit-two" />
         </div>
-        <button className={`profile-button ${activeNav === "My profile" ? "profile-active" : ""}`} onClick={() => setActiveNav("My profile")}>
+        <button className={`profile-button ${activeNav === "My profile" ? "profile-active" : ""}`} onClick={() => { setActiveNav("My profile"); setMobileNav(false); }}>
           <div className="avatar">K</div>
           <div className="profile-copy"><strong>Your profile</strong><span>Make it your own</span></div>
           <MoreHorizontal size={19} />
@@ -183,19 +206,15 @@ function App() {
               <div className="week-strip">
                 {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}
               </div>
-              <div className="schedule-label"><span>MONDAY, DEC 16</span><span>2 PLANNED</span></div>
-              <div className="schedule-item">
-                <div className="schedule-time">11:30<span>AM</span></div>
-                <div className="schedule-bar schedule-lavender" />
-                <div className="schedule-copy"><strong>Data Structures</strong><span>Lecture · Room 204</span></div>
-                <span className="schedule-duration">1 hr</span>
-              </div>
-              <div className="schedule-item">
-                <div className="schedule-time">02:00<span>PM</span></div>
-                <div className="schedule-bar schedule-yellow" />
-                <div className="schedule-copy"><strong>UI / UX Studio</strong><span>Workshop · Design Lab</span></div>
-                <span className="schedule-duration">90 min</span>
-              </div>
+              <div className="schedule-label"><span>{week.find((item) => item.date === selectedDay)?.day}, DEC {selectedDay}</span><span>{selectedSchedule.length} PLANNED</span></div>
+              {selectedSchedule.length ? selectedSchedule.map((item) => (
+                <div className="schedule-item" key={item.time + item.title}>
+                  <div className="schedule-time">{item.time}<span>{item.period}</span></div>
+                  <div className={`schedule-bar schedule-${item.tone}`} />
+                  <div className="schedule-copy"><strong>{item.title}</strong><span>{item.detail}</span></div>
+                  <span className="schedule-duration">{item.duration}</span>
+                </div>
+              )) : <EmptyState title="A little breathing room." description="No classes planned for this day." />}
               <button className="calendar-link" onClick={() => setActiveNav("Timetable")}>Open timetable <ArrowRight size={15} /></button>
             </section>
           </div>
