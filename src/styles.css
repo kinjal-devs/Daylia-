@@ -1,20 +1,20 @@
 :root {
   font-family: "DM Sans", sans-serif;
-  color: #34313a;
-  background: #f8f3ec;
+  color: var(--daylia-charcoal);
+  background: var(--daylia-ivory);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --ivory: #f8f3ec;
-  --pink: #f2c9d2;
-  --yellow: #f5e3a8;
-  --lavender: #dcd5f0;
-  --sage: #d5e4d5;
-  --blue: #cfe0ed;
-  --ink: #34313a;
-  --muted: #89838a;
-  --line: #e9e1d9;
-  --sidebar: #302e35;
+  --ivory: var(--daylia-ivory);
+  --pink: var(--daylia-blush);
+  --yellow: var(--daylia-butter);
+  --lavender: var(--daylia-lavender);
+  --sage: var(--daylia-sage);
+  --blue: var(--daylia-powder);
+  --ink: var(--daylia-charcoal);
+  --muted: var(--daylia-muted);
+  --line: var(--daylia-line);
+  --sidebar: var(--daylia-sidebar);
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; }
