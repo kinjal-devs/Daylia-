@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
+import { usePersistentState } from "../hooks/usePersistentState";
+import type { DayliaTask } from "./overview/types";
 import {
   BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
   Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users
 } from "lucide-react";
-import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill } from "../components/ui";
+import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill, TaskItem } from "../components/ui";
 
-type FeaturePageProps = { page: string };
+type FeaturePageProps = { page: string; tasks: DayliaTask[]; onToggleTask: (id: number) => void; onAddTask: (title: string) => void };
 
 const courses = [
   { name: "Data Structures", code: "CS204", detail: "Core subject · 4 credits", progress: 68, tone: "lavender" as const, next: "Linked lists · Wednesday" },
@@ -34,17 +36,18 @@ function PageIntro({ kicker, title, subtitle, icon: Icon }: { kicker: string; ti
   return <div className="feature-intro"><div><Eyebrow><span className="eyebrow-line" /> {kicker}</Eyebrow><h1>{title}</h1><p>{subtitle}</p></div><div className="feature-intro-icon"><Icon size={27} strokeWidth={1.5} /></div></div>;
 }
 
-export default function FeaturePages({ page }: FeaturePageProps) {
+export default function FeaturePages({ page, tasks, onToggleTask, onAddTask }: FeaturePageProps) {
   const [selectedDay, setSelectedDay] = useState("16");
   const [goal, setGoal] = useState("");
-  const [goals, setGoals] = useState(["Study for 30 minutes without distractions", "Review this week's lecture notes"]);
-  const [joined, setJoined] = useState<string[]>([]);
-  const [reflection, setReflection] = useState("");
-  const [savedReflection, setSavedReflection] = useState("");
+  const [goals, setGoals] = usePersistentState<string[]>("daylia.goals.v1", ["Study for 30 minutes without distractions", "Review this week's lecture notes"]);
+  const [taskDraft, setTaskDraft] = useState("");
+  const [joined, setJoined] = usePersistentState<string[]>("daylia.saved-events.v1", []);
+  const [reflection, setReflection] = usePersistentState<string>("daylia.reflection.v1", "");
+  const [savedReflection, setSavedReflection] = usePersistentState<string>("daylia.saved-reflection.v1", "");
   const [newCourseNote, setNewCourseNote] = useState("");
-  const [courseNotes, setCourseNotes] = useState(["Revisit stack and queue examples", "Prepare questions for the next tutorial"]);
-  const [profileName, setProfileName] = useState("Student");
-  const [profileCourse, setProfileCourse] = useState("Undergraduate student");
+  const [courseNotes, setCourseNotes] = usePersistentState<string[]>("daylia.study-notes.v1", ["Revisit stack and queue examples", "Prepare questions for the next tutorial"]);
+  const [profileName, setProfileName] = usePersistentState<string>("daylia.profile-name.v1", "Student");
+  const [profileCourse, setProfileCourse] = usePersistentState<string>("daylia.profile-course.v1", "Undergraduate student");
   const [savedProfile, setSavedProfile] = useState(false);
 
   const day = timetable.find((item) => item.date === selectedDay) ?? timetable[0];
@@ -67,7 +70,7 @@ export default function FeaturePages({ page }: FeaturePageProps) {
   if (page === "Tasks & goals") return <div className="page-content feature-page">
     <PageIntro kicker="ONE STEP AT A TIME" title="Tasks & goals" subtitle="Turn the big things into small, doable next steps." icon={CheckCircle2} />
     <Card className="goal-summary"><div><Eyebrow>YOUR PERSONAL MOMENTUM</Eyebrow><h2>{completedGoals} of {goals.length} goals completed</h2><p>Progress is progress, however small.</p></div><div className="goal-summary-progress"><strong>{goals.length ? Math.round(completedGoals / goals.length * 100) : 0}%</strong><ProgressBar value={goals.length ? completedGoals / goals.length * 100 : 0} /></div></Card>
-    <Card><SectionHeading eyebrow="YOUR PRIORITIES" title="A little list, a lot of possibility" /><div className="goal-list">{goals.map((item, index) => <button key={index} className={"goal-row " + (item.startsWith("✓ ") ? "goal-done" : "")} onClick={() => setGoals((current) => current.map((goalItem, i) => i === index ? (goalItem.startsWith("✓ ") ? goalItem.slice(2) : "✓ " + goalItem) : goalItem))}><span className="goal-check">{item.startsWith("✓ ") ? "✓" : ""}</span><span>{item.replace(/^✓ /, "")}</span></button>)}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) { setGoals((items) => [...items, goal.trim()]); setGoal(""); } }}><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Add a small, achievable goal..." /><Button type="submit" tone="rose"><Plus size={15} /> Add goal</Button></form></Card>
+    <Card><SectionHeading eyebrow="SHARED WITH YOUR OVERVIEW" title="Your task list" /><div className="shared-task-list">{tasks.length ? tasks.map((task) => <TaskItem key={task.id} title={task.title} subtitle={task.course} time={task.time} tone={task.tone} done={task.done} onToggle={() => onToggleTask(task.id)} />) : <EmptyState title="Nothing on your list yet." description="Add a task here or from your Overview." />}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (taskDraft.trim()) { onAddTask(taskDraft); setTaskDraft(""); } }}><input value={taskDraft} onChange={(event) => setTaskDraft(event.target.value)} placeholder="Add a task to your shared list..." /><Button type="submit" tone="rose"><Plus size={15} /> Add task</Button></form><SectionHeading eyebrow="YOUR PERSONAL PRIORITIES" title="A little list, a lot of possibility" /><div className="goal-list">{goals.map((item, index) => <button key={index} className={"goal-row " + (item.startsWith("✓ ") ? "goal-done" : "")} onClick={() => setGoals((current) => current.map((goalItem, i) => i === index ? (goalItem.startsWith("✓ ") ? goalItem.slice(2) : "✓ " + goalItem) : goalItem))}><span className="goal-check">{item.startsWith("✓ ") ? "✓" : ""}</span><span>{item.replace(/^✓ /, "")}</span></button>)}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (goal.trim()) { setGoals((items) => [...items, goal.trim()]); setGoal(""); } }}><input value={goal} onChange={(event) => setGoal(event.target.value)} placeholder="Add a small, achievable goal..." /><Button type="submit" tone="rose"><Plus size={15} /> Add goal</Button></form></Card>
     <div className="feature-tip"><Target size={17} /><span>Try choosing just three priorities for a day. You can always add more later.</span></div>
   </div>;
 
