@@ -1,0 +1,218 @@
+import { useMemo, useState } from "react";
+import {
+  Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
+  Check, CheckCheck, ChevronDown, CircleHelp, Clock3, Coffee, Compass,
+  GraduationCap, LayoutDashboard, Menu, MessageCircle, MoreHorizontal,
+  Plus, Search, Settings2, Sparkles, Target, Users, X
+} from "lucide-react";
+
+type Task = { id: number; title: string; course: string; time: string; done: boolean; tone: string };
+type NavItem = { label: string; icon: typeof LayoutDashboard };
+
+const navItems: NavItem[] = [
+  { label: "Overview", icon: LayoutDashboard },
+  { label: "My academics", icon: GraduationCap },
+  { label: "Timetable", icon: CalendarDays },
+  { label: "Tasks & goals", icon: CheckCheck },
+  { label: "Campus life", icon: Users },
+];
+
+const initialTasks: Task[] = [
+  { id: 1, title: "Finish the research notes", course: "Environmental Studies", time: "10:30 AM", done: false, tone: "lavender" },
+  { id: 2, title: "Revise chapter four", course: "Data Structures", time: "12:00 PM", done: false, tone: "yellow" },
+  { id: 3, title: "Submit design assignment", course: "UI / UX Studio", time: "4:00 PM", done: true, tone: "pink" },
+];
+
+const week = [
+  { day: "MON", date: "16", active: true }, { day: "TUE", date: "17" },
+  { day: "WED", date: "18" }, { day: "THU", date: "19" },
+  { day: "FRI", date: "20" }, { day: "SAT", date: "21" }, { day: "SUN", date: "22" },
+];
+
+function App() {
+  const [activeNav, setActiveNav] = useState("Overview");
+  const [tasks, setTasks] = useState(initialTasks);
+  const [showAddTask, setShowAddTask] = useState(false);
+  const [newTask, setNewTask] = useState("");
+  const [mobileNav, setMobileNav] = useState(false);
+  const [selectedDay, setSelectedDay] = useState("16");
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
+  const progress = Math.round((completed / tasks.length) * 100) || 0;
+
+  const addTask = () => {
+    if (!newTask.trim()) return;
+    setTasks((current) => [...current, {
+      id: Date.now(), title: newTask.trim(), course: "Personal", time: "Today",
+      done: false, tone: "blue",
+    }]);
+    setNewTask("");
+    setShowAddTask(false);
+  };
+
+  const toggleTask = (id: number) => {
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task));
+  };
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
+        <div className="brand-lockup">
+          <div className="brand-mark">d.</div>
+          <div><span className="brand-name">daylia</span><span className="brand-caption">YOUR SPACE TO GROW</span></div>
+          <button className="icon-button sidebar-close" onClick={() => setMobileNav(false)} aria-label="Close menu"><X size={18} /></button>
+        </div>
+
+        <div className="workspace-label">YOUR SPACE</div>
+        <nav className="main-nav" aria-label="Main navigation">
+          {navItems.map(({ label, icon: Icon }) => (
+            <button key={label} className={`nav-link ${activeNav === label ? "active" : ""}`} onClick={() => { setActiveNav(label); setMobileNav(false); }}>
+              <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
+              {label === "Tasks & goals" && <span className="nav-count">{tasks.filter((task) => !task.done).length}</span>}
+            </button>
+          ))}
+        </nav>
+
+        <div className="sidebar-divider" />
+        <div className="workspace-label">YOUR WELLBEING</div>
+        <nav className="main-nav">
+          <button className="nav-link" onClick={() => setActiveNav("Wellbeing")}><Activity size={18} /><span>Wellbeing</span></button>
+          <button className="nav-link" onClick={() => setActiveNav("My community")}><MessageCircle size={18} /><span>My community</span></button>
+        </nav>
+
+        <div className="sidebar-spacer" />
+        <div className="sidebar-quote">
+          <span className="quote-sparkle"><Sparkles size={16} /></span>
+          <p>Little steps make a lovely journey.</p>
+          <span className="quote-author">A DAYLIA REMINDER</span>
+          <div className="quote-orbit orbit-one" /><div className="quote-orbit orbit-two" />
+        </div>
+        <button className="profile-button" onClick={() => setActiveNav("My profile")}>
+          <div className="avatar">K</div>
+          <div className="profile-copy"><strong>Your profile</strong><span>Make it your own</span></div>
+          <MoreHorizontal size={19} />
+        </button>
+      </aside>
+
+      {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
+
+      <main className="main-area">
+        <header className="topbar">
+          <button className="icon-button mobile-menu" onClick={() => setMobileNav(true)} aria-label="Open menu"><Menu size={21} /></button>
+          <div className="breadcrumb"><span>My space</span><span className="breadcrumb-slash">/</span><strong>{activeNav}</strong></div>
+          <div className="topbar-actions">
+            <button className={`icon-button search-toggle ${searchOpen ? "selected" : ""}`} onClick={() => setSearchOpen(!searchOpen)} aria-label="Search"><Search size={19} /></button>
+            {searchOpen && <input className="quick-search" autoFocus placeholder="Search your Daylia..." />}
+            <button className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
+            <div className="topbar-divider" />
+            <button className="date-chip"><CalendarDays size={15} /> Monday, 16 Dec <ChevronDown size={14} /></button>
+          </div>
+        </header>
+
+        <div className="page-content">
+          <section className="welcome-row">
+            <div>
+              <div className="eyebrow"><span className="eyebrow-line" /> MONDAY, DECEMBER 16, 2026</div>
+              <h1>A little progress,<br /><em>a lot of possibility.</em></h1>
+              <p className="welcome-subtitle">Your day, your pace. Let's make today count.</p>
+            </div>
+            <div className="welcome-art" aria-hidden="true">
+              <div className="sun-disc" /><div className="art-flower flower-a">✳</div><div className="art-flower flower-b">✿</div>
+              <div className="art-note">make room<br />for good things</div>
+              <div className="art-squiggle" />
+            </div>
+          </section>
+
+          <section className="quick-stats" aria-label="Your day at a glance">
+            <article className="stat-card stat-pink">
+              <div className="stat-top"><span className="stat-icon"><BookOpen size={18} /></span><span className="stat-label">ACADEMIC FOCUS</span></div>
+              <div className="stat-value">04 <span>hrs</span></div>
+              <div className="stat-foot">A little time for your goals <ArrowDownRight size={15} /></div>
+              <div className="stat-decoration">✳</div>
+            </article>
+            <article className="stat-card stat-yellow">
+              <div className="stat-top"><span className="stat-icon"><CheckCheck size={18} /></span><span className="stat-label">TASKS COMPLETED</span></div>
+              <div className="stat-value">{String(completed).padStart(2, "0")}<span> / {String(tasks.length).padStart(2, "0")}</span></div>
+              <div className="stat-foot">You're finding your rhythm <ArrowRight size={15} /></div>
+              <div className="mini-progress"><span style={{ width: `${progress}%` }} /></div>
+            </article>
+            <article className="stat-card stat-blue">
+              <div className="stat-top"><span className="stat-icon"><Clock3 size={18} /></span><span className="stat-label">NEXT UP</span></div>
+              <div className="stat-value next-value">11:30 <span>AM</span></div>
+              <div className="stat-foot">Data Structures · Room 204</div>
+              <div className="stat-decoration clock-decoration">◷</div>
+            </article>
+          </section>
+
+          <div className="content-grid">
+            <section className="panel tasks-panel">
+              <div className="panel-heading">
+                <div><div className="eyebrow small-eyebrow">YOUR LITTLE WINS</div><h2>Today's tasks</h2></div>
+                <button className="text-action" onClick={() => setActiveNav("Tasks & goals")}>See all <ArrowRight size={15} /></button>
+              </div>
+              <div className="task-list">
+                {tasks.slice(0, 5).map((task) => (
+                  <div className={`task-row ${task.done ? "task-done" : ""}`} key={task.id}>
+                    <button className={`task-check ${task.done ? "checked" : ""}`} onClick={() => toggleTask(task.id)} aria-label={task.done ? "Mark incomplete" : "Mark complete"}>{task.done && <Check size={14} />}</button>
+                    <div className="task-copy"><strong>{task.title}</strong><span>{task.course}</span></div>
+                    <span className="task-time">{task.time}</span>
+                    <span className={`task-dot dot-${task.tone}`} />
+                  </div>
+                ))}
+                {tasks.length === 0 && <p className="empty-state">A fresh page. Add your first task.</p>}
+              </div>
+              {showAddTask ? (
+                <form className="add-task-form" onSubmit={(event) => { event.preventDefault(); addTask(); }}>
+                  <input value={newTask} onChange={(event) => setNewTask(event.target.value)} placeholder="What would you like to get done?" autoFocus />
+                  <button type="submit" className="add-submit">Add</button>
+                  <button type="button" className="icon-button" onClick={() => setShowAddTask(false)} aria-label="Cancel"><X size={16} /></button>
+                </form>
+              ) : (
+                <button className="add-task-button" onClick={() => setShowAddTask(true)}><Plus size={16} /> Add a task</button>
+              )}
+            </section>
+
+            <section className="panel week-panel">
+              <div className="panel-heading">
+                <div><div className="eyebrow small-eyebrow">A WEEK AT A GLANCE</div><h2>Your week</h2></div>
+                <button className="icon-button subtle-more" aria-label="More calendar options"><MoreHorizontal size={20} /></button>
+              </div>
+              <div className="week-strip">
+                {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}
+              </div>
+              <div className="schedule-label"><span>MONDAY, DEC 16</span><span>2 PLANNED</span></div>
+              <div className="schedule-item">
+                <div className="schedule-time">11:30<span>AM</span></div>
+                <div className="schedule-bar schedule-lavender" />
+                <div className="schedule-copy"><strong>Data Structures</strong><span>Lecture · Room 204</span></div>
+                <span className="schedule-duration">1 hr</span>
+              </div>
+              <div className="schedule-item">
+                <div className="schedule-time">02:00<span>PM</span></div>
+                <div className="schedule-bar schedule-yellow" />
+                <div className="schedule-copy"><strong>UI / UX Studio</strong><span>Workshop · Design Lab</span></div>
+                <span className="schedule-duration">90 min</span>
+              </div>
+              <button className="calendar-link" onClick={() => setActiveNav("Timetable")}>Open timetable <ArrowRight size={15} /></button>
+            </section>
+          </div>
+
+          <section className="bottom-grid">
+            <article className="focus-card">
+              <div className="focus-copy"><span className="focus-kicker"><Target size={15} /> YOUR WEEKLY INTENTION</span><h3>Show up for<br /><em>your future self.</em></h3><p>Small, steady effort is still a beautiful kind of ambition.</p><button onClick={() => setActiveNav("Tasks & goals")}>Set an intention <ArrowRight size={15} /></button></div>
+              <div className="focus-illustration"><div className="focus-circle"><div className="focus-leaf">✿</div></div><span className="focus-star star-one">✦</span><span className="focus-star star-two">✧</span><span className="focus-stem" /></div>
+            </article>
+            <article className="campus-card">
+              <div className="campus-icon"><Coffee size={20} /></div><div className="eyebrow small-eyebrow">BEYOND THE CLASSROOM</div><h3>College is more than<br />just a timetable.</h3><p>Find your people, discover campus moments, and make memories along the way.</p><button onClick={() => setActiveNav("Campus life")}>Explore campus life <ArrowRight size={15} /></button><div className="campus-spark">✳</div>
+            </article>
+          </section>
+
+          <footer className="page-footer"><span>DAYLIA <i>✳</i> YOUR DAY. YOUR WORLD. YOUR GROWTH.</span><span>Made for the journey, not just the destination.</span></footer>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export default App;
