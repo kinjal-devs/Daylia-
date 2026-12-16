@@ -80,9 +80,28 @@ function App() {
     setShowAddTask(false);
   };
 
-  const addFeatureTask = (title: string) => {
-    if (!title.trim()) return;
-    setTasks((current) => [...current, { id: Date.now(), title: title.trim(), course: "Personal", time: "Today", done: false, tone: "blue" }]);
+  const addFeatureTask = (draft: { title: string; category: string; priority: "low" | "medium" | "high"; dueDate: string }) => {
+    if (!draft.title.trim()) return;
+    setTasks((current) => [...current, {
+      id: Date.now(),
+      title: draft.title.trim(),
+      course: draft.category,
+      time: draft.dueDate ? `Due ${draft.dueDate}` : "Anytime",
+      done: false,
+      tone: draft.priority === "high" ? "pink" : draft.priority === "medium" ? "yellow" : "blue",
+      category: draft.category,
+      priority: draft.priority,
+      dueDate: draft.dueDate,
+      subtasks: [],
+    }]);
+  };
+
+  const updateFeatureTask = (id: number, updates: Partial<DayliaTask>) => {
+    setTasks((current) => current.map((task) => task.id === id ? { ...task, ...updates } : task));
+  };
+
+  const deleteFeatureTask = (id: number) => {
+    setTasks((current) => current.filter((task) => task.id !== id));
   };
 
   const toggleTask = (id: number) => {
@@ -230,7 +249,7 @@ function App() {
           </section>
 
           <footer className="page-footer"><span>DAYLIA <i>✳</i> YOUR DAY. YOUR WORLD. YOUR GROWTH.</span><span>Made for the journey, not just the destination.</span></footer>
-        </div>) : <FeaturePages page={activeNav} tasks={tasks} onToggleTask={toggleTask} onAddTask={addFeatureTask} />}
+        </div>) : <FeaturePages page={activeNav} tasks={tasks} onToggleTask={toggleTask} onAddTask={addFeatureTask} onUpdateTask={updateFeatureTask} onDeleteTask={deleteFeatureTask} />}
       </main>
     </div>
   );
