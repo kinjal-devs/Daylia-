@@ -305,3 +305,24 @@ h1, h2, h3, p { margin-top: 0; }
 .notification-popover strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 17px; font-weight: 600; }
 .notification-popover p { margin: 8px 0 13px; color: #777078; font-size: 12px; line-height: 1.5; }
 .notification-popover button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #9b6875; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+
+/* Keep the quick search usable on narrow screens */
+@media (max-width: 600px) {
+  .topbar-actions { position: relative; }
+  .topbar-actions .quick-search {
+    display: block;
+    position: absolute;
+    top: calc(100% + 9px);
+    right: 35px;
+    z-index: 40;
+    width: min(220px, calc(100vw - 105px));
+    min-height: 38px;
+    box-shadow: 0 8px 24px rgba(45, 38, 43, .12);
+  }
+  .notification-popover {
+    top: calc(100% + 9px);
+    right: 0;
+    width: min(250px, calc(100vw - 34px));
+  }
+}
