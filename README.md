@@ -57,4 +57,4 @@ src/
   styles.css
 ```
 
-The current dashboard is the first UI foundation. Product areas will be expanded as independent feature modules while sharing the same Daylia design system.
+The overview dashboard is the first working screen. Reusable primitives live in `src/components/ui/`, and the canonical visual tokens live in `src/styles/tokens.css`. Product areas will be expanded as independent feature modules while sharing this same Daylia design system.
