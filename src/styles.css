@@ -280,3 +280,8 @@ h1, h2, h3, p { margin-top: 0; }
   .goal-summary-progress strong { text-align: left; }
   .profile-editor { flex-direction: column; }
 }
+
+
+.shared-task-list { display: grid; margin: 0 0 8px; }
+.shared-task-list .task-row:last-child { border-bottom: 0; }
+.feature-page .feature-inline-form { margin-bottom: 24px; }
