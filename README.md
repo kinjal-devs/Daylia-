@@ -57,4 +57,8 @@ src/
   styles.css
 ```
 
-The overview dashboard is the first working screen. Reusable primitives live in `src/components/ui/`, and the canonical visual tokens live in `src/styles/tokens.css`. Product areas will be expanded as independent feature modules while sharing this same Daylia design system.
+The responsive app shell connects the Overview, Academics, Timetable, Tasks & goals, Campus life, Community, Wellbeing, and Profile screens. Shared UI primitives live in `src/components/ui/`, canonical visual tokens live in `src/styles/tokens.css`, and feature screens live in `src/features/`.
+
+## Student data and privacy
+
+Tasks are shared between Overview and Tasks & goals. Tasks, personal goals, study notes, saved campus events, wellbeing reflections, and profile fields are persisted in the current browser using the free built-in `localStorage` API. They remain available after a refresh on the same browser profile, but are not synced across devices or accounts. Clearing browser site data removes this locally stored information. Cloud sync and account-based backups are future work.
