@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
 import type { DayliaTask, TaskPriority, TaskSubtask } from "./overview/types";
 import {
   BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
-  Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users, Search, Pencil, Trash2, ListChecks, X
+  Heart, MapPin, MessageCircle, Plus, Sparkles, Target, Users, Search, Pencil, Trash2, ListChecks
 } from "lucide-react";
 import { Button, Card, EmptyState, Eyebrow, ProgressBar, SectionHeading, StatusPill, TaskItem } from "../components/ui";
 
@@ -100,7 +101,7 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onU
       ? new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { day: "numeric", month: "short" })
       : "No deadline";
 
-    const submitTask = (event: React.FormEvent<HTMLFormElement>) => {
+    const submitTask = (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (!taskDraft.trim()) return;
       onAddTask({ title: taskDraft.trim(), category: taskCategory, priority: taskPriority, dueDate: taskDueDate });
