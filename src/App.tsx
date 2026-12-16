@@ -54,7 +54,12 @@ function App() {
     setShowAddTask(false);
   };
 
-  const addFeatureTask = (title: string) => {\n    if (!title.trim()) return;\n    setTasks((current) => [...current, { id: Date.now(), title: title.trim(), course: "Personal", time: "Today", done: false, tone: "blue" }]);\n  };\n\n  const toggleTask = (id: number) => {
+  const addFeatureTask = (title: string) => {
+    if (!title.trim()) return;
+    setTasks((current) => [...current, { id: Date.now(), title: title.trim(), course: "Personal", time: "Today", done: false, tone: "blue" }]);
+  };
+
+  const toggleTask = (id: number) => {
     setTasks((current) => current.map((task) => task.id === id ? { ...task, done: !task.done } : task));
   };
 
