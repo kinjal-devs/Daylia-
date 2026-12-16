@@ -10,7 +10,6 @@ import {
   Plus, Search, Sparkles, Target, Users, X
 } from "lucide-react";
 
-type Task = { id: number; title: string; course: string; time: string; done: boolean; tone: string };
 type NavItem = { label: string; icon: typeof LayoutDashboard };
 
 const navItems: NavItem[] = [
