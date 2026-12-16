@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import { Check } from "lucide-react";
 import "./ui.css";
 
 type Tone = "default" | "rose" | "sage" | "lavender" | "quiet";
@@ -58,4 +59,26 @@ export function EmptyState({ title, description, action }: { title: string; desc
 
 export function StatusPill({ children, tone = "rose" }: { children: ReactNode; tone?: "rose" | "sage" | "lavender" | "butter" }) {
   return <span className={`daylia-pill pill-${tone}`}>{children}</span>;
+}
+
+export function TaskItem({
+  title, subtitle, time, tone, done, onToggle
+}: {
+  title: string;
+  subtitle: string;
+  time: string;
+  tone: string;
+  done: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <div className={`task-row ${done ? "task-done" : ""}`}>
+      <button className={`task-check ${done ? "checked" : ""}`} onClick={onToggle} aria-label={done ? "Mark incomplete" : "Mark complete"}>
+        {done && <Check size={14} />}
+      </button>
+      <div className="task-copy"><strong>{title}</strong><span>{subtitle}</span></div>
+      <span className="task-time">{time}</span>
+      <span className={`task-dot dot-${tone}`} />
+    </div>
+  );
 }
