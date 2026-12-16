@@ -285,3 +285,23 @@ h1, h2, h3, p { margin-top: 0; }
 .shared-task-list { display: grid; margin: 0 0 8px; }
 .shared-task-list .task-row:last-child { border-bottom: 0; }
 .feature-page .feature-inline-form { margin-bottom: 24px; }
+
+
+/* Functional dashboard popover */
+.topbar-actions { position: relative; }
+.notification-popover {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 12px);
+  right: 42px;
+  width: 250px;
+  padding: 17px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fffaf6;
+  box-shadow: 0 14px 36px rgba(45, 38, 43, .12);
+  color: var(--ink, #292725);
+}
+.notification-popover strong { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 17px; font-weight: 600; }
+.notification-popover p { margin: 8px 0 13px; color: #777078; font-size: 12px; line-height: 1.5; }
+.notification-popover button { display: inline-flex; align-items: center; gap: 7px; border: 0; background: transparent; color: #9b6875; font-size: 12px; font-weight: 700; cursor: pointer; }
