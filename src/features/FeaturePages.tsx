@@ -30,7 +30,7 @@ const campusEvents = [
   { title: "Design club open studio", meta: "Creative · Design block", date: "18 Dec", tone: "rose" },
   { title: "Campus book exchange", meta: "Community · Student plaza", date: "20 Dec", tone: "sage" },
   { title: "Winter music evening", meta: "Culture · Amphitheatre", date: "22 Dec", tone: "lavender" },
-];
+] as const;
 
 function PageIntro({ kicker, title, subtitle, icon: Icon }: { kicker: string; title: string; subtitle: string; icon: typeof BookOpen }) {
   return <div className="feature-intro"><div><Eyebrow><span className="eyebrow-line" /> {kicker}</Eyebrow><h1>{title}</h1><p>{subtitle}</p></div><div className="feature-intro-icon"><Icon size={27} strokeWidth={1.5} /></div></div>;
