@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type { CSSProperties } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, ClipboardList, Download, Folder, Heart, ImagePlus, Leaf, Plus, Settings2, Trash2, Upload, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Folder, ImagePlus, Leaf, Plus, Trash2, Upload } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks" | "Streak journey" | "Profile" | "Appearance & data";
 type ClassItem = { id: string | number; subject: string; day: string; start: string; end: string; room: string };
