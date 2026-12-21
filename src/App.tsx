@@ -6,7 +6,7 @@ import type { DayliaTask } from "./features/overview/types";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
   CheckCheck, ChevronDown, Clock3, Coffee,
-  GraduationCap, LayoutDashboard, Menu, MessageCircle, MoreHorizontal,
+  GraduationCap, LayoutDashboard, LayoutGrid, Menu, MessageCircle, MoreHorizontal,
   Plus, Search, Sparkles, Target, Users, X
 } from "lucide-react";
 
@@ -17,6 +17,7 @@ const navItems: NavItem[] = [
   { label: "My academics", icon: GraduationCap },
   { label: "Timetable", icon: CalendarDays },
   { label: "Tasks & goals", icon: CheckCheck },
+  { label: "Student toolkit", icon: LayoutGrid },
   { label: "Campus life", icon: Users },
 ];
 

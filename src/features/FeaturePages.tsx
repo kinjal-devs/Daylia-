@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
+import OrbitSuite from "./OrbitSuite";
 import type { DayliaTask, TaskPriority, TaskSubtask } from "./overview/types";
 import {
   BookOpen, CalendarDays, CheckCircle2, Coffee, GraduationCap,
@@ -243,6 +244,8 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onU
     <Card className="profile-editor"><div className="profile-avatar-large">{profileName.trim().charAt(0).toUpperCase() || "S"}</div><div className="profile-fields"><label>Your display name<input value={profileName} onChange={(event) => { setProfileName(event.target.value); setSavedProfile(false); }} /></label><label>Your college journey<input value={profileCourse} onChange={(event) => { setProfileCourse(event.target.value); setSavedProfile(false); }} /></label><Button tone="rose" onClick={() => setSavedProfile(true)}>Save profile</Button>{savedProfile && <StatusPill tone="sage">Saved on this browser</StatusPill>}</div></Card>
     <div className="feature-tip"><Sparkles size={17} /><span>Your profile details currently stay in this browser session; account sync can be added with authentication later.</span></div>
   </div>;
+
+  if (page === "Student toolkit") return <OrbitSuite />;
 
   return <div className="page-content feature-page"><PageIntro kicker="YOUR DAYLIA SPACE" title="A little room to grow" subtitle="Your college life, gathered in one calm space." icon={Sparkles} /><EmptyState title="This space is taking shape." description="More thoughtful tools are on their way." /></div>;
 }
