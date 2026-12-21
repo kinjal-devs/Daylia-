@@ -452,3 +452,101 @@ h1, h2, h3, p { margin-top: 0; }
 .orbit-subheading { margin:18px 0 8px; font:500 17px "Playfair Display",serif; }.orbit-event { margin-top:8px; }
 .orbit-empty { padding:12px 0; color:#918a8e; font-size:11px; }
 @media(max-width:700px) { .orbit-suite-heading { align-items:flex-start; flex-direction:column; } .orbit-metrics { grid-template-columns:1fr 1fr; } .orbit-metrics article:first-child { grid-column:1/-1; } .orbit-panel-title { align-items:flex-start; flex-direction:column; } .orbit-class-row,.orbit-assignment,.orbit-note { align-items:flex-start; flex-wrap:wrap; } .orbit-class-actions { width:100%; } .orbit-form-grid { grid-template-columns:1fr; } .orbit-form-grid textarea { grid-column:auto; } }
+
+
+/* Final Daylia visual alignment for the integrated student tools */
+.orbit-suite {
+  width: 100%;
+  max-width: 1420px;
+  padding-top: 37px;
+  padding-bottom: 30px;
+  --orbit-accent: #b8798b;
+  --orbit-soft: #f4e3e8;
+}
+.orbit-suite-heading {
+  min-height: 112px;
+  align-items: center;
+  margin: 0 0 4px;
+  padding: 0 0 5px;
+}
+.orbit-suite-heading h1 {
+  margin: 12px 0 8px;
+  font: 500 clamp(31px, 3.1vw, 43px)/1.13 "Playfair Display", serif;
+  letter-spacing: -.8px;
+  color: var(--ink);
+}
+.orbit-suite-heading p {
+  max-width: 560px;
+  color: #918a8e;
+  font: 400 11px/1.65 "DM Sans", sans-serif;
+}
+.orbit-suite-heading .feature-intro-icon {
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  border-radius: 25px 25px 25px 9px;
+  background: #f2dce1;
+  color: #a66f80;
+  transform: rotate(3deg);
+}
+.orbit-suite .orbit-panel,
+.orbit-suite .orbit-metrics article {
+  border-color: #eee7df;
+  border-radius: 14px;
+  background: #fffdf9;
+  box-shadow: 0 5px 20px rgba(71,55,43,.025);
+}
+.orbit-suite .orbit-primary {
+  border-color: #b8798b;
+  border-radius: 9px;
+  background: #b8798b;
+  color: #fffdf9;
+}
+.orbit-suite .orbit-primary:hover {
+  background: #a96d80;
+  border-color: #a96d80;
+}
+.orbit-suite .orbit-form-grid,
+.orbit-suite .orbit-note-editor {
+  border-color: #eee7df;
+  border-radius: 12px;
+  background: #faf6f2;
+}
+.orbit-suite input:focus-visible,
+.orbit-suite select:focus-visible,
+.orbit-suite textarea:focus-visible,
+.orbit-suite button:focus-visible {
+  outline: 2px solid #c9859a;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .orbit-suite { padding-top: 25px; }
+  .orbit-suite-heading {
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2px;
+  }
+  .orbit-suite-heading h1 {
+    margin: 9px 0 6px;
+    font-size: clamp(29px, 8vw, 36px);
+  }
+  .orbit-suite-heading p { font-size: 10px; }
+  .orbit-suite-heading .feature-intro-icon {
+    width: 54px;
+    height: 54px;
+    flex-basis: 54px;
+    border-radius: 18px 18px 18px 7px;
+  }
+  .orbit-suite .orbit-panel { padding: 16px; }
+  .orbit-suite .orbit-metrics { gap: 8px; }
+  .orbit-suite .orbit-metrics article { padding: 12px; }
+  .orbit-suite .orbit-class-actions { gap: 5px; }
+  .orbit-suite .orbit-class-actions button { min-height: 32px; }
+}
+@media (max-width: 390px) {
+  .orbit-suite-heading .feature-intro-icon { display: none; }
+  .orbit-suite .orbit-metrics { grid-template-columns: 1fr 1fr; }
+  .orbit-suite .orbit-metrics article:first-child { grid-column: 1 / -1; }
+}
