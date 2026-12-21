@@ -1,7 +1,6 @@
 import { useState } from "react";
-import type { CSSProperties } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { ChevronLeft, ChevronRight, Download, Folder, ImagePlus, Leaf, Plus, Trash2, Upload } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Folder, Plus, Trash2 } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks";
 type ClassItem = { id: string | number; subject: string; day: string; start: string; end: string; room: string };
@@ -10,28 +9,12 @@ type Assignment = { id: string; title: string; subject: string; dueDate: string;
 type Notebook = { id: string; name: string };
 type Note = { id: string; notebookId: string; title: string; content: string; pinned: boolean; updatedAt: string };
 type CalendarEvent = { id: string; title: string; date: string; category: string; description: string };
-type ReminderPrefs = { all: boolean; assignment: boolean; calendar: boolean; attendance: boolean };
 const readLegacy = <T,>(key: string, fallback: T): T => {
   try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw) as T; } catch { return fallback; }
 };
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
 const dateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
-const themes = [
-  ["strawberry-matcha", ["#4A6644","#C66F80","#FCEBF1","#9FAA74","#F4C7D0","#D7DAB3"], "strawberry.jpeg"],
-  ["sweet-raspberry", ["#823C44","#EAA6AE","#B04859","#D8798A","#F5D5D9","#FBEFF1"], "raspberry.jpeg"],
-  ["morning-coffee", ["#A49A98","#9D8A7C","#796254","#523F31","#DCC8B0","#8B725D"], "coffee.jpeg"],
-  ["lavender-skies", ["#5B506C","#B1A4C3","#D0BFDD","#E6DDF0","#E2D3F2","#C9BEDA"], "lavender.jpeg"],
-  ["sylva-green", ["#455826","#6B7F3A","#92AA58","#B6C77B","#F3F5E3","#DDE3BA"], "sylva.jpeg"],
-  ["ocean-blues", ["#B3D2E3","#C4D6D4","#E2ECFB","#B0D2D2","#A8D1F0","#C2D0E9"], "ocean.jpeg"],
-  ["midnight-tides", ["#263042","#354E6B","#ACBFD4","#889BB0","#15253F","#566C86"], "midnight.jpeg"],
-  ["warm-autumn", ["#9A5937","#958C71","#956361","#7B0E02","#F0CCAC","#F4E2D4"], "autumn.jpeg"],
-  ["woodland-kiss", ["#E2B8AD","#87564B","#6D322A","#D2BDAB","#CFA195","#A59383"], "woodland.jpeg"],
-  ["dusty-rose", ["#574144","#F9F1E8","#BF7E81","#B79EA1","#FFE4E1"], "dusty.jpeg"],
-] as const;
-const legacyFonts = ["Default","Classic","Rounded","Monospace","Camellia","Tulip","Wisteria","Lotus","Rosemary","Petunia","Alpinia","Orchid","Freesia","Verbena","Lavender","Daisy","Oxalis","Forsythia","Marigold","Gardenia","Pansy","Daffodil","Peony","Sunflower","Amaryllis"];
-const fontStack = (font: string) => font === "Classic" ? "Georgia,serif" : font === "Rounded" ? "'Trebuchet MS',sans-serif" : font === "Monospace" ? "monospace" : font === "Default" ? "inherit" : `"${font}",cursive`;
-
 export default function OrbitSuite({ section }: { section: Tab }) {
   const tab = section;
   const [classes,setClasses] = usePersistentState<ClassItem[]>("daylia.orbit.timetable", () => readLegacy("orbitTimetable", []));
@@ -41,10 +24,6 @@ export default function OrbitSuite({ section }: { section: Tab }) {
   const [notebooks,setNotebooks] = usePersistentState<Notebook[]>("daylia.orbit.notebooks", () => readLegacy("orbitNotebooks", [{id:"college",name:"College"},{id:"personal",name:"Personal"}]));
   const [notes,setNotes] = usePersistentState<Note[]>("daylia.orbit.notes", () => readLegacy("orbitNotes", []));
   const [events,setEvents] = usePersistentState<CalendarEvent[]>("daylia.orbit.events", () => readLegacy("orbitCalendarEvents", []));
-  const [streakHistory,setStreakHistory] = usePersistentState<string[]>("daylia.orbit.streak", () => {
-    const old = readLegacy<Record<string,unknown>>("orbitStudyStreak", {});
-    return Object.keys(old).filter(k => old[k] === true || typeof old[k] === "number" || typeof old[k] === "string").filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k));
-  });
   const [selectedDate,setSelectedDate] = useState(todayKey());
   const [month,setMonth] = useState(new Date(new Date().getFullYear(),new Date().getMonth(),1));
   const [classDraft,setClassDraft] = useState({subject:"",day:"Monday",start:"09:00",end:"10:00",room:""});
