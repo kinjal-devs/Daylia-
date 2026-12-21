@@ -62,7 +62,6 @@ export default function OrbitSuite() {
   const [editingClass,setEditingClass] = useState<string|number|null>(null);
   const [assignmentDraft,setAssignmentDraft] = useState({title:"",subject:"",dueDate:"",folder:"General",description:""});
   const [editingAssignment,setEditingAssignment] = useState<string|null>(null);
-  const [folderDraft,setFolderDraft] = useState("");
   const [folderFilter,setFolderFilter] = useState("all");
   const [notebookDraft,setNotebookDraft] = useState("");
   const [activeNotebook,setActiveNotebook] = useState("all");
