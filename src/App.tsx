@@ -173,7 +173,6 @@ function App() {
             </div>
             <div className="welcome-art" aria-hidden="true">
               <div className="sun-disc" /><div className="art-flower flower-a">✳</div><div className="art-flower flower-b">✿</div>
-              <div className="art-note">make room<br />for good things</div>
               <div className="art-squiggle" />
             </div>
           </section>
