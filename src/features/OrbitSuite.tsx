@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { ChevronLeft, ChevronRight, Folder, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Folder, Plus, Trash2, Sparkles } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks";
 type ClassItem = { id: string | number; subject: string; day: string; start: string; end: string; room: string };
@@ -60,7 +60,7 @@ export default function OrbitSuite({ section }: { section: Tab }) {
   const saveEvent = () => {if(!eventDraft.title.trim()||!eventDraft.date)return;setEvents(old=>[...old,{...eventDraft,id:uid()}]);setShowEventForm(false);setEventDraft({title:"",date:todayKey(),category:"College",description:""});};
 
   return <section className="page-content feature-page orbit-suite">
-    <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR DAYLIA SPACE</span><h1>{tab}</h1><p>{tab==="Attendance"?"Your timetable, attendance records and subject overview.":tab==="Assignments"?"Keep coursework, folders and due dates organised.":tab==="Calendar"?"Keep college and personal dates together.":"Your notebooks and saved study notes."}</p></div></header>
+    <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR DAYLIA SPACE</span><h1>{tab}</h1><p>{tab==="Attendance"?"Your timetable, attendance records and subject overview.":tab==="Assignments"?"Keep coursework, folders and due dates organised.":tab==="Calendar"?"Keep college and personal dates together.":"Your notebooks and saved study notes."}</p></div><div className="feature-intro-icon" aria-hidden="true"><Sparkles size={25} strokeWidth={1.5}/></div></header>
     {tab==="Attendance"&&<div className="orbit-tool-content">
       <div className="orbit-metrics"><article><span>OVERALL ATTENDANCE</span><strong>{attendanceRate}%</strong><small>{presentCount} present of {validRecords.length} marked classes</small></article><article><span>SUBJECTS</span><strong>{subjectStats.length}</strong><small>Subjects in your timetable</small></article><article><span>CLASSES TODAY</span><strong>{todaysClasses.length}</strong><small>{dateObj.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})}</small></article></div>
       <div className="orbit-panel"><div className="orbit-panel-title"><div><span className="orbit-kicker">WEEKLY TIMETABLE</span><h2>Mark your classes</h2></div><button className="orbit-primary" onClick={()=>{setShowClassForm(v=>!v);setEditingClass(null);}}> <Plus size={15}/> Add class</button></div>
