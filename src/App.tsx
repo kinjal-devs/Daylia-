@@ -6,7 +6,7 @@ import type { DayliaTask } from "./features/overview/types";
 import {
   Activity, ArrowDownRight, ArrowRight, Bell, BookOpen, CalendarDays,
   CheckCheck, ChevronDown, Clock3, Coffee,
-  GraduationCap, LayoutDashboard, LayoutGrid, Menu, MessageCircle, MoreHorizontal,
+  GraduationCap, LayoutDashboard, Menu, MessageCircle, MoreHorizontal,
   Plus, Search, Sparkles, Target, Users, X
 } from "lucide-react";
 
