@@ -17,7 +17,10 @@ const navItems: NavItem[] = [
   { label: "My academics", icon: GraduationCap },
   { label: "Timetable", icon: CalendarDays },
   { label: "Tasks & goals", icon: CheckCheck },
-  { label: "Student toolkit", icon: LayoutGrid },
+  { label: "Attendance", icon: CalendarDays },
+  { label: "Assignments", icon: CheckCheck },
+  { label: "Calendar", icon: CalendarDays },
+  { label: "Notebooks", icon: BookOpen },
   { label: "Campus life", icon: Users },
 ];
 
@@ -142,11 +145,7 @@ function App() {
           <span className="quote-author">A DAYLIA REMINDER</span>
           <div className="quote-orbit orbit-one" /><div className="quote-orbit orbit-two" />
         </div>
-        <button className={`profile-button ${activeNav === "My profile" ? "profile-active" : ""}`} onClick={() => { setActiveNav("My profile"); setMobileNav(false); }}>
-          <div className="avatar">K</div>
-          <div className="profile-copy"><strong>Your profile</strong><span>Make it your own</span></div>
-          <MoreHorizontal size={19} />
-        </button>
+
       </aside>
 
       {mobileNav && <button className="mobile-scrim" aria-label="Close navigation" onClick={() => setMobileNav(false)} />}
