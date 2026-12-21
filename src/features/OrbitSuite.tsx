@@ -63,7 +63,6 @@ export default function OrbitSuite() {
   const [assignmentDraft,setAssignmentDraft] = useState({title:"",subject:"",dueDate:"",folder:"General",description:""});
   const [editingAssignment,setEditingAssignment] = useState<string|null>(null);
   const [folderFilter,setFolderFilter] = useState("all");
-  const [notebookDraft,setNotebookDraft] = useState("");
   const [activeNotebook,setActiveNotebook] = useState("all");
   const [noteDraft,setNoteDraft] = useState({id:"",notebookId:"college",title:"",content:""});
   const [eventDraft,setEventDraft] = useState({title:"",date:todayKey(),category:"College",description:""});
@@ -91,7 +90,7 @@ export default function OrbitSuite() {
   const notebookNotes = notes.filter(n=>(activeNotebook==="all"||n.notebookId===activeNotebook)).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updatedAt.localeCompare(a.updatedAt));
   const activeDays = [...new Set(streakHistory)].sort();
   const currentStreak = (()=>{let count=0;const cursor=new Date();if(!activeDays.includes(dateKey(cursor)))cursor.setDate(cursor.getDate()-1);while(activeDays.includes(dateKey(cursor))){count++;cursor.setDate(cursor.getDate()-1);}return count;})();
-  const bestStreak = (()=>{let best=0,run=0,prev="";for(const key of activeDays){const d=new Date(key+"T12:00:00");if(prev){const p=new Date(prev+"T12:00:00");p.setDate(p.getDate()+1);if(dateKey(p)===key)run++;else run=1;}else run=1;best=Math.max(best,run);prev=key;}return best;})();
+  const bestStreak = (()=>{let best=0,run=0,prev="";for(const key of activeDays){if(prev){const p=new Date(prev+"T12:00:00");p.setDate(p.getDate()+1);if(dateKey(p)===key)run++;else run=1;}else run=1;best=Math.max(best,run);prev=key;}return best;})();
   const exportBackup = () => {
     const payload={version:2,exportedAt:new Date().toISOString(),classes,records,assignments,folders,notebooks,notes,events,streakHistory,profileName,profileCourse,photo,motto,stickers,palette,mode,font,reminders};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="Daylia-student-backup.json";a.click();URL.revokeObjectURL(url);setStatusMessage("Your Daylia backup has been exported.");
