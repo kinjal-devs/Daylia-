@@ -461,3 +461,27 @@ h1, h2, h3, p { margin-top: 0; }
 .orbit-theme-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }.orbit-theme-grid button { display:flex; flex-direction:column; gap:8px; padding:11px; border:1px solid var(--line,#e8e0e4); border-radius:12px; background:white; text-align:left; cursor:pointer; }.orbit-theme-grid button.chosen { border-color:var(--orbit-accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--orbit-accent) 16%,transparent); }.orbit-theme-grid strong { font-size:10px; text-transform:capitalize; }.orbit-theme-swatches { display:flex; gap:4px; }.orbit-theme-swatches i { flex:1; height:22px; border-radius:5px; }
 .orbit-toggle { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:13px 0; border-bottom:1px solid var(--line,#e8e0e4); font-size:11px; font-weight:700; }.orbit-toggle small { display:block; margin-top:4px; color:var(--muted,#77717A); font-size:9px; font-weight:400; }.orbit-toggle input { width:17px; height:17px; accent-color:var(--orbit-accent); }.orbit-data-actions { display:flex; flex-wrap:wrap; gap:8px; }.orbit-status { color:var(--orbit-accent); font-size:11px; }.orbit-empty { padding:12px 0; color:var(--muted,#77717A); font-size:11px; }.orbit-suite-dark .orbit-panel,.orbit-suite-dark .orbit-metrics article { background:#25232a; border-color:#46404a; color:#f8f3ec; }.orbit-suite-dark .orbit-panel h2,.orbit-suite-dark .orbit-assignment strong,.orbit-suite-dark .orbit-note strong { color:#f8f3ec; }
 @media(max-width:700px) { .orbit-suite-heading { align-items:flex-start; flex-direction:column; }.orbit-metrics { grid-template-columns:1fr 1fr; }.orbit-metrics article:first-child { grid-column:1/-1; }.orbit-panel-title { align-items:flex-start; flex-direction:column; }.orbit-class-row,.orbit-assignment,.orbit-note { align-items:flex-start; flex-wrap:wrap; }.orbit-class-actions { width:100%; }.orbit-form-grid { grid-template-columns:1fr; }.orbit-form-grid textarea { grid-column:auto; }.orbit-milestones { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+/* ORBIT's optional decorative font collection, served from its original project assets. */
+@font-face{font-family:Camellia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Nice%20Tango.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Tulip;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Cute%20Dino.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Wisteria;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Sobiscuit.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Lotus;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Like%20Eat.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Rosemary;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Bobaland.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Petunia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Bip%20Hope.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Alpinia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Boohong.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Orchid;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Dobidoo.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Freesia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Catfiles.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Verbena;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Duck%20Spicy.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Lavender;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Dino%20Care.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Daisy;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Buycat.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Oxalis;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Catcut.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Forsythia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Huglove.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Marigold;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Darling%20Coffee.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Gardenia;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Strike%20Coffee.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Pansy;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Brocats.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Daffodil;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Cat%20Song.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Peony;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Nice%20Honey.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Sunflower;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Maybe%20Coffee.ttf") format("truetype");font-display:swap}
+@font-face{font-family:Amaryllis;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Eazy%20Chat.ttf") format("truetype");font-display:swap}
