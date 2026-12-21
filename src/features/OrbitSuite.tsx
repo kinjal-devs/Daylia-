@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
-import { ChevronLeft, ChevronRight, Download, Folder, Plus, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Folder, Plus, Trash2 } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks";
 type ClassItem = { id: string | number; subject: string; day: string; start: string; end: string; room: string };
@@ -53,10 +53,6 @@ export default function OrbitSuite({ section }: { section: Tab }) {
   const pendingAssignments = assignments.filter(a=>!a.completed);
   const filteredAssignments = assignments.filter(a=>(folderFilter==="all"||a.folder===folderFilter)&&(`${a.title} ${a.subject} ${a.description}`.toLowerCase().includes(search.toLowerCase())));
   const notebookNotes = notes.filter(n=>(activeNotebook==="all"||n.notebookId===activeNotebook)).sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updatedAt.localeCompare(a.updatedAt));
-  const exportBackup = () => {
-    const payload={version:2,exportedAt:new Date().toISOString(),classes,records,assignments,folders,notebooks,notes,events};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="Daylia-student-backup.json";a.click();URL.revokeObjectURL(url);
-  };
   const markAttendance = (item:ClassItem,status:Attendance["status"]) => setRecords(old=>[...old.filter(r=>!(String(r.classId)===String(item.id)&&r.date===selectedDate)),{classId:item.id,subject:item.subject,date:selectedDate,status}]);
   const saveClass = () => {if(!classDraft.subject.trim())return;const item={...classDraft,id:editingClass??uid()};setClasses(old=>editingClass===null?[...old,item]:old.map(c=>String(c.id)===String(editingClass)?item:c));setShowClassForm(false);setEditingClass(null);setClassDraft({subject:"",day:"Monday",start:"09:00",end:"10:00",room:""});};
   const saveAssignment = () => {if(!assignmentDraft.title.trim())return;const item:Assignment={...assignmentDraft,id:editingAssignment??uid(),completed:assignments.find(a=>a.id===editingAssignment)?.completed??false};setAssignments(old=>editingAssignment?old.map(a=>a.id===editingAssignment?item:a):[...old,item]);setShowAssignmentForm(false);setEditingAssignment(null);setAssignmentDraft({title:"",subject:"",dueDate:"",folder:folderFilter==="all"?"General":folderFilter,description:""});};
@@ -64,7 +60,7 @@ export default function OrbitSuite({ section }: { section: Tab }) {
   const saveEvent = () => {if(!eventDraft.title.trim()||!eventDraft.date)return;setEvents(old=>[...old,{...eventDraft,id:uid()}]);setShowEventForm(false);setEventDraft({title:"",date:todayKey(),category:"College",description:""});};
 
   return <section className="page-content feature-page orbit-suite">
-    <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR DAYLIA SPACE</span><h1>{tab}</h1><p>{tab==="Attendance"?"Your timetable, attendance records and subject overview.":tab==="Assignments"?"Keep coursework, folders and due dates organised.":tab==="Calendar"?"Keep college and personal dates together.":"Your notebooks and saved study notes."}</p></div><button className="orbit-backup-button" onClick={exportBackup}><Download size={15}/> Backup</button></header>
+    <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR DAYLIA SPACE</span><h1>{tab}</h1><p>{tab==="Attendance"?"Your timetable, attendance records and subject overview.":tab==="Assignments"?"Keep coursework, folders and due dates organised.":tab==="Calendar"?"Keep college and personal dates together.":"Your notebooks and saved study notes."}</p></div></header>
     {tab==="Attendance"&&<div className="orbit-tool-content">
       <div className="orbit-metrics"><article><span>OVERALL ATTENDANCE</span><strong>{attendanceRate}%</strong><small>{presentCount} present of {validRecords.length} marked classes</small></article><article><span>SUBJECTS</span><strong>{subjectStats.length}</strong><small>Subjects in your timetable</small></article><article><span>CLASSES TODAY</span><strong>{todaysClasses.length}</strong><small>{dateObj.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"})}</small></article></div>
       <div className="orbit-panel"><div className="orbit-panel-title"><div><span className="orbit-kicker">WEEKLY TIMETABLE</span><h2>Mark your classes</h2></div><button className="orbit-primary" onClick={()=>{setShowClassForm(v=>!v);setEditingClass(null);}}> <Plus size={15}/> Add class</button></div>
