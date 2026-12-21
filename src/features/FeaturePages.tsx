@@ -26,16 +26,6 @@ const courses = [
   { name: "Mathematics II", code: "MA202", detail: "Core subject · 4 credits", progress: 56, tone: "butter" as const, next: "Problem set · Monday" },
 ];
 
-const timetable = [
-  { day: "MON", date: "16", classes: [{ time: "09:00", title: "Mathematics II", place: "Lecture hall 3", length: "1 hour", tone: "butter" }, { time: "11:30", title: "Data Structures", place: "Room 204", length: "1 hour", tone: "lavender" }, { time: "14:00", title: "UI / UX Studio", place: "Design lab", length: "90 min", tone: "rose" }] },
-  { day: "TUE", date: "17", classes: [{ time: "10:00", title: "Environmental Studies", place: "Room 108", length: "1 hour", tone: "sage" }, { time: "13:00", title: "Mathematics II", place: "Lecture hall 3", length: "1 hour", tone: "butter" }] },
-  { day: "WED", date: "18", classes: [{ time: "09:30", title: "Data Structures", place: "Room 204", length: "1 hour", tone: "lavender" }, { time: "12:00", title: "Library study hour", place: "Central library", length: "1 hour", tone: "sage" }] },
-  { day: "THU", date: "19", classes: [{ time: "11:00", title: "UI / UX Studio", place: "Design lab", length: "90 min", tone: "rose" }] },
-  { day: "FRI", date: "20", classes: [{ time: "10:00", title: "Environmental Studies", place: "Room 108", length: "1 hour", tone: "sage" }, { time: "13:30", title: "Mathematics II", place: "Lecture hall 3", length: "1 hour", tone: "butter" }] },
-  { day: "SAT", date: "21", classes: [] },
-  { day: "SUN", date: "22", classes: [] },
-];
-
 const campusEvents = [
   { title: "Design club open studio", meta: "Creative · Design block", date: "18 Dec", tone: "rose" },
   { title: "Campus book exchange", meta: "Community · Student plaza", date: "20 Dec", tone: "sage" },
@@ -47,7 +37,6 @@ function PageIntro({ kicker, title, subtitle, icon: Icon }: { kicker: string; ti
 }
 
 export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onUpdateTask, onDeleteTask }: FeaturePageProps) {
-  const [selectedDay, setSelectedDay] = useState("16");
   const [goal, setGoal] = useState("");
   const [goals, setGoals] = usePersistentState<string[]>("daylia.goals.v1", ["Study for 30 minutes without distractions", "Review this week's lecture notes"]);
   const [taskDraft, setTaskDraft] = useState("");
@@ -69,7 +58,6 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onU
   const [profileCourse, setProfileCourse] = usePersistentState<string>("daylia.profile-course.v1", "Undergraduate student");
   const [savedProfile, setSavedProfile] = useState(false);
 
-  const day = timetable.find((item) => item.date === selectedDay) ?? timetable[0];
   const completedGoals = useMemo(() => goals.filter((item) => item.startsWith("✓ ")).length, [goals]);
 
   if (page === "My academics") return <div className="page-content feature-page">
@@ -80,13 +68,7 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onU
     <Card className="notes-card"><SectionHeading eyebrow="QUICK STUDY NOTES" title="A place to remember" /><div className="note-list">{courseNotes.map((note, index) => <div className="note-row" key={index}><span className="note-bullet">✳</span>{note}</div>)}</div><form className="feature-inline-form" onSubmit={(event) => { event.preventDefault(); if (newCourseNote.trim()) { setCourseNotes((items) => [...items, newCourseNote.trim()]); setNewCourseNote(""); } }}><input value={newCourseNote} onChange={(event) => setNewCourseNote(event.target.value)} placeholder="Add a study note..." /><Button type="submit" tone="rose"><Plus size={15} /> Add note</Button></form></Card>
   </div>;
 
-  if (page === "Timetable") return <OrbitSuite initialTab="Attendance" />;\n\n  if (page === "Timetable") return <div className="page-content feature-page">
-    <PageIntro kicker="MAKE SPACE FOR WHAT MATTERS" title="Your timetable" subtitle="A clear view of your classes, study sessions and breathing room." icon={CalendarDays} />
-    <Card className="timetable-card"><div className="timetable-week">{timetable.map((item) => <button key={item.date} className={selectedDay === item.date ? "timetable-day active" : "timetable-day"} onClick={() => setSelectedDay(item.date)}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}</div><div className="timetable-day-heading"><div><Eyebrow>YOUR SELECTED DAY</Eyebrow><h2>{day.day.charAt(0) + day.day.slice(1).toLowerCase()}, December {day.date}</h2></div><StatusPill tone="lavender">{day.classes.length} {day.classes.length === 1 ? "session" : "sessions"}</StatusPill></div>{day.classes.length ? <div className="timetable-list">{day.classes.map((item) => <div className="timetable-row" key={item.time + item.title}><span className="timetable-time">{item.time}</span><i className={"timetable-marker marker-" + item.tone} /><div><strong>{item.title}</strong><span><MapPin size={12} /> {item.place}</span></div><small>{item.length}</small></div>)}</div> : <EmptyState title="A little breathing room." description="No classes planned for this day. A lovely chance to rest or catch up." />}</Card>
-    <div className="feature-tip"><Sparkles size={17} /><span>Leave a little space between classes for travel, snacks and unexpected things.</span></div>
-  </div>;
-
-  if (page === "Tasks & goals") {
+  if (page === "Timetable") return <OrbitSuite initialTab="Attendance" />;\n\n  if (page === "Tasks & goals") {
     const today = new Date().toISOString().slice(0, 10);
     const completedTasks = tasks.filter((task) => task.done).length;
     const overdueTasks = tasks.filter((task) => !task.done && task.dueDate && task.dueDate < today).length;
