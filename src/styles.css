@@ -485,3 +485,14 @@ h1, h2, h3, p { margin-top: 0; }
 @font-face{font-family:Peony;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Nice%20Honey.ttf") format("truetype");font-display:swap}
 @font-face{font-family:Sunflower;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Maybe%20Coffee.ttf") format("truetype");font-display:swap}
 @font-face{font-family:Amaryllis;src:url("https://raw.githubusercontent.com/kinjal-devs/Orbit/main/fonts/Eazy%20Chat.ttf") format("truetype");font-display:swap}
+
+.orbit-search-input{width:100%;max-width:360px;margin:8px 0;padding:10px 12px;border:1px solid var(--line,#e8e0e4);border-radius:11px;background:#fff;color:#34313A;font:inherit;font-size:11px}
+.orbit-folder-chip{display:inline-flex;align-items:center;gap:0;border:1px solid var(--line,#e8e0e4);border-radius:999px;background:#fff;overflow:hidden}
+.orbit-folder-chip>button{border-radius:0!important}
+.orbit-folder-chip>button:last-child{padding-left:5px;padding-right:9px;color:#a06b78}
+.orbit-note-actions{display:flex;flex-wrap:wrap;gap:7px}
+.orbit-avatar-preview{position:relative;flex:0 0 84px}
+.orbit-avatar-preview img{width:100%;height:100%;object-fit:cover}
+.orbit-suite-dark .orbit-suite-heading h1,.orbit-suite-dark .orbit-suite-heading p,.orbit-suite-dark .orbit-suite-tabs button{color:#f8f3ec}
+.orbit-suite-dark .orbit-date-label,.orbit-suite-dark .orbit-field{color:#ded5df}
+@media(max-width:700px){.orbit-note-actions{width:100%}.orbit-note-actions>*{flex:1}.orbit-search-input{max-width:none}}
