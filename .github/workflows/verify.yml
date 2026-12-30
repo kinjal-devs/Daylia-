@@ -2,7 +2,7 @@ name: Daylia checks
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["main", "master", "feat/**"]
   pull_request:
     branches: ["main", "master"]
 
@@ -20,5 +20,7 @@ jobs:
         run: npm install
       - name: Type-check
         run: npm run typecheck
+      - name: Unit tests
+        run: npm test
       - name: Build
         run: npm run build
