@@ -27,32 +27,18 @@ const initialTasks: DayliaTask[] = [
   { id: 3, title: "Submit design assignment", course: "UI / UX Studio", time: "4:00 PM", done: true, tone: "pink" },
 ];
 
-const week = [
-  { day: "MON", date: "16" }, { day: "TUE", date: "17" },
-  { day: "WED", date: "18" }, { day: "THU", date: "19" },
-  { day: "FRI", date: "20" }, { day: "SAT", date: "21" }, { day: "SUN", date: "22" },
-];
-
-const overviewSchedule: Record<string, { time: string; period: string; title: string; detail: string; duration: string; tone: string }[]> = {
-  "16": [
-    { time: "11:30", period: "AM", title: "Data Structures", detail: "Lecture · Room 204", duration: "1 hr", tone: "lavender" },
-    { time: "02:00", period: "PM", title: "UI / UX Studio", detail: "Workshop · Design Lab", duration: "90 min", tone: "yellow" },
-  ],
-  "17": [
-    { time: "10:00", period: "AM", title: "Environmental Studies", detail: "Lecture · Room 108", duration: "1 hr", tone: "lavender" },
-    { time: "01:00", period: "PM", title: "Mathematics II", detail: "Lecture · Hall 3", duration: "1 hr", tone: "yellow" },
-  ],
-  "18": [
-    { time: "09:30", period: "AM", title: "Data Structures", detail: "Lecture · Room 204", duration: "1 hr", tone: "lavender" },
-    { time: "12:00", period: "PM", title: "Library study hour", detail: "Central library", duration: "1 hr", tone: "yellow" },
-  ],
-  "19": [{ time: "11:00", period: "AM", title: "UI / UX Studio", detail: "Workshop · Design Lab", duration: "90 min", tone: "lavender" }],
-  "20": [
-    { time: "10:00", period: "AM", title: "Environmental Studies", detail: "Lecture · Room 108", duration: "1 hr", tone: "lavender" },
-    { time: "01:30", period: "PM", title: "Mathematics II", detail: "Lecture · Hall 3", duration: "1 hr", tone: "yellow" },
-  ],
-  "21": [],
-  "22": [],
+const getWeek = (today: Date) => {
+  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(start.getDate() + index);
+    return {
+      day: date.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
+      date: date.toISOString().slice(0, 10),
+      number: date.getDate(),
+    };
+  });
 };
 
 function App() {
@@ -61,7 +47,7 @@ function App() {
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTask, setNewTask] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
-  const [selectedDay, setSelectedDay] = useState("16");
+  const [selectedDay, setSelectedDay] = useState(() => { const d = new Date(); const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()).toLocaleDateString("en-CA"); });
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -69,7 +55,8 @@ function App() {
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const progress = Math.round((completed / tasks.length) * 100) || 0;
   const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
-  const selectedSchedule = overviewSchedule[selectedDay] ?? [];
+  const week = getWeek(new Date());
+  const selectedSchedule: { time: string; period: string; title: string; detail: string; duration: string; tone: string }[] = [];
 
   const addTask = () => {
     if (!newTask.trim()) return;
@@ -161,14 +148,14 @@ function App() {
             <button className={`icon-button notification-button ${notificationsOpen ? "selected" : ""}`} aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}><Bell size={19} /><i /></button>
             {notificationsOpen && <div className="notification-popover"><strong>Your little reminders</strong><p>{tasks.filter((task) => !task.done).length ? `You have ${tasks.filter((task) => !task.done).length} tasks still waiting for you.` : "Your task list is all caught up."}</p><button onClick={() => { setActiveNav("Tasks & goals"); setNotificationsOpen(false); }}>View tasks <ArrowRight size={14} /></button></div>}
             <div className="topbar-divider" />
-            <button className="date-chip" onClick={() => setActiveNav("Timetable")}><CalendarDays size={15} /> Monday, 16 Dec <ChevronDown size={14} /></button>
+            <button className="date-chip" onClick={() => setActiveNav("Timetable")}><CalendarDays size={15} /> {new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" })} <ChevronDown size={14} /></button>
           </div>
         </header>
 
         {activeNav === "Overview" ? (<div className="page-content">
           <section className="welcome-row">
             <div>
-              <div className="eyebrow"><span className="eyebrow-line" /> MONDAY, DECEMBER 16, 2026</div>
+              <div className="eyebrow"><span className="eyebrow-line" /> {new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" }).toUpperCase()}</div>
               <h1>A little progress,<br /><em>a lot of possibility.</em></h1>
               <p className="welcome-subtitle">Your day, your pace. Let's make today count.</p>
             </div>
@@ -224,9 +211,9 @@ function App() {
             <section className="panel week-panel">
               <SectionHeading eyebrow="A WEEK AT A GLANCE" title="Your week" action={<button className="icon-button subtle-more" aria-label="Open full timetable" onClick={() => setActiveNav("Timetable")}><MoreHorizontal size={20} /></button>} />
               <div className="week-strip">
-                {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.date}</strong><i /></button>)}
+                {week.map((item) => <button key={item.date} onClick={() => setSelectedDay(item.date)} className={`week-day ${selectedDay === item.date ? "day-selected" : ""}`}><span>{item.day}</span><strong>{item.number}</strong><i /></button>)}
               </div>
-              <div className="schedule-label"><span>{week.find((item) => item.date === selectedDay)?.day}, DEC {selectedDay}</span><span>{selectedSchedule.length} PLANNED</span></div>
+              <div className="schedule-label"><span>{new Date(selectedDay + "T12:00:00").toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }).toUpperCase()}</span><span>{selectedSchedule.length} PLANNED</span></div>
               {selectedSchedule.length ? selectedSchedule.map((item) => (
                 <div className="schedule-item" key={item.time + item.title}>
                   <div className="schedule-time">{item.time}<span>{item.period}</span></div>
