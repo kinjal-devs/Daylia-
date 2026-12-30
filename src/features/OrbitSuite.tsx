@@ -160,7 +160,7 @@ export default function OrbitSuite() {
   const updatePhoto = (file?:File) => {if(!file)return;const reader=new FileReader();reader.onload=()=>setPhoto(String(reader.result??""));reader.readAsDataURL(file);};
   const tabItems:Tab[]=["Attendance","Assignments","Calendar","Notebooks","Streak journey","Profile","Appearance & data"];
 
-  return <section className={`orbit-suite ${mode==="dark"?"orbit-suite-dark":""}`} style={{"--orbit-accent":theme[1][0],"--orbit-soft":theme[1][4]??theme[1][2],"fontFamily":fontStack(font),"backgroundImage":`linear-gradient(rgba(248,243,236,.88),rgba(248,243,236,.88)),url(https://raw.githubusercontent.com/kinjal-devs/Orbit/main/images/${theme[2]})`,"backgroundSize":"cover","backgroundPosition":"center","backgroundAttachment":"fixed"} as CSSProperties}>
+  return <section className={`orbit-suite ${mode==="dark"?"orbit-suite-dark":""}`} style={{"--orbit-accent":theme[1][0],"--orbit-soft":theme[1][4]??theme[1][2],"fontFamily":fontStack(font),"backgroundImage":`linear-gradient(135deg,${theme[1][4]},${theme[1][2]},#f8f3ec)`,"backgroundSize":"cover","backgroundPosition":"center","backgroundAttachment":"fixed"} as CSSProperties}>
     <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR STUDENT TOOLKIT</span><h1>Everything in one place.</h1><p>ORBIT's favourite study tools, now part of your Daylia space.</p></div><button className="orbit-backup-button" onClick={exportBackup}><Download size={15}/> Backup</button></header>
     <nav className="orbit-suite-tabs" aria-label="Student toolkit">{tabItems.map(item=><button key={item} className={tab===item?"active":""} onClick={()=>setTab(item)}>{item}</button>)}</nav>
 
