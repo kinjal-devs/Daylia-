@@ -27,6 +27,8 @@ const initialTasks: DayliaTask[] = [
   { id: 3, title: "Submit design assignment", course: "UI / UX Studio", time: "4:00 PM", done: true, tone: "pink" },
 ];
 
+const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+const formatClassTime = (value: string) => { const [hour, minute] = value.split(":").map(Number); if (!Number.isFinite(hour) || !Number.isFinite(minute)) return value; const suffix = hour >= 12 ? "PM" : "AM"; return `${String(hour % 12 || 12).padStart(2,"0")}:${String(minute).padStart(2,"0")} ${suffix}`; };
 const getWeek = (today: Date) => {
   const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
@@ -35,7 +37,7 @@ const getWeek = (today: Date) => {
     date.setDate(start.getDate() + index);
     return {
       day: date.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
-      date: date.toISOString().slice(0, 10),
+      date: localDateKey(date),
       number: date.getDate(),
     };
   });
@@ -44,10 +46,11 @@ const getWeek = (today: Date) => {
 function App() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [tasks, setTasks] = usePersistentState<DayliaTask[]>("daylia.tasks.v1", initialTasks);
+  const [timetable] = usePersistentState<{ id: string | number; subject: string; day: string; start: string; end: string; room: string }[]>("daylia.orbit.timetable", []);
   const [showAddTask, setShowAddTask] = useState(false);
   const [newTask, setNewTask] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
-  const [selectedDay, setSelectedDay] = useState(() => { const d = new Date(); const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7)); return new Date(monday.getFullYear(), monday.getMonth(), monday.getDate()).toLocaleDateString("en-CA"); });
+  const [selectedDay, setSelectedDay] = useState(() => { const d = new Date(); return localDateKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7))); });
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -56,7 +59,8 @@ function App() {
   const progress = Math.round((completed / tasks.length) * 100) || 0;
   const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
   const week = getWeek(new Date());
-  const selectedSchedule: { time: string; period: string; title: string; detail: string; duration: string; tone: string }[] = [];
+  const selectedDate = new Date(selectedDay + "T12:00:00");
+  const selectedSchedule = timetable.filter(item => item.day === selectedDate.toLocaleDateString("en-US", { weekday: "long" })).sort((a,b) => a.start.localeCompare(b.start)).map(item => ({ time: formatClassTime(item.start).replace(/ (AM|PM)$/,""), period: formatClassTime(item.start).slice(-2), title: item.subject, detail: item.room ? `Class · ${item.room}` : "Class · Room not set", duration: item.end && item.start ? `${Math.max(0, Math.round((Number(item.end.slice(0,2))*60+Number(item.end.slice(3,5)-Number(item.start.slice(0,2))*60-Number(item.start.slice(3,5))))/60*10)/10)} hr` : "", tone: "lavender" }));
 
   const addTask = () => {
     if (!newTask.trim()) return;
