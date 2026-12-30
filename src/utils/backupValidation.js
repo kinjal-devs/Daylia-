@@ -19,7 +19,7 @@ export function isValidDayliaBackup(data, allowedPalettes, allowedFonts) {
   if (data.records.some(item => !hasStrings(item, ["subject","date"]) || !("classId" in item) || !validDateKey(item.date) || !["Present","Absent","Cancelled"].includes(item.status))) return false;
   if (data.assignments.some(item => !hasStrings(item, ["id","title","subject","dueDate","folder","description"]) || typeof item.completed !== "boolean")) return false;
   if (data.notebooks.some(item => !hasStrings(item, ["id","name"]))) return false;
-  if (data.notes.some(item => !hasStrings(item, ["id","notebookId","title","content","updatedAt"]) || typeof item.pinned !== "boolean")) return false;
+  if (data.notes.some(item => !hasStrings(item, ["id","notebookId","title","content","updatedAt"]) || typeof item.pinned !== "boolean" || (item.tags !== undefined && (!Array.isArray(item.tags) || item.tags.some(tag => typeof tag !== "string"))))) return false;
   if (data.events.some(item => !hasStrings(item, ["id","title","date","category","description"]) || !validDateKey(item.date))) return false;
   if (data.folders.some(item => typeof item !== "string") || data.streakHistory.some(item => !validDateKey(item)) || data.stickers.some(item => typeof item !== "string")) return false;
   for (const key of ["profileName","profileCourse","photo","motto","palette","font"]) if (data[key] !== undefined && typeof data[key] !== "string") return false;
