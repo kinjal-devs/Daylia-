@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
+import { isValidDayliaBackup } from "../utils/backupValidation.js";
 import { ChevronLeft, ChevronRight, Download, Folder, ImagePlus, Leaf, Plus, Trash2, Upload } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks" | "Streak journey" | "Profile" | "Appearance & data";
@@ -100,33 +101,10 @@ export default function OrbitSuite() {
     try {
       if (file.size > 10 * 1024 * 1024) throw new Error("Backup is too large");
       const data: unknown = JSON.parse(await file.text());
-      if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Invalid backup");
-      const backup = data as Record<string, unknown>;
-      const arrayKeys = ["classes","records","assignments","folders","notebooks","notes","events","streakHistory","stickers"] as const;
-      if (backup.version !== 2 || arrayKeys.some(key => !Array.isArray(backup[key]))) throw new Error("Unsupported backup format");
-      const objectArrays = ["classes","records","assignments","notebooks","notes","events"] as const;
-      if (objectArrays.some(key => (backup[key] as unknown[]).some(item => !item || typeof item !== "object" || Array.isArray(item)))) throw new Error("Invalid backup data");
-      const hasStrings = (value: unknown, keys: string[]) => !!value && typeof value === "object" && keys.every(key => typeof (value as Record<string, unknown>)[key] === "string");
-      const hasId = (value: unknown) => !!value && typeof value === "object" && (typeof (value as Record<string, unknown>).id === "string" || typeof (value as Record<string, unknown>).id === "number");
-      if ((backup.classes as unknown[]).some(item => !hasId(item) || !hasStrings(item, ["subject","day","start","end","room"])) ||
-          (backup.records as unknown[]).some(item => !hasStrings(item, ["subject","date"]) || !("classId" in (item as object)) || !["Present","Absent","Cancelled"].includes(String((item as Record<string, unknown>).status))) ||
-          (backup.assignments as unknown[]).some(item => !hasStrings(item, ["id","title","subject","dueDate","folder","description"]) || typeof (item as Record<string, unknown>).completed !== "boolean") ||
-          (backup.notebooks as unknown[]).some(item => !hasStrings(item, ["id","name"])) ||
-          (backup.notes as unknown[]).some(item => !hasStrings(item, ["id","notebookId","title","content","updatedAt"]) || typeof (item as Record<string, unknown>).pinned !== "boolean") ||
-          (backup.events as unknown[]).some(item => !hasStrings(item, ["id","title","date","category","description"]))) throw new Error("Invalid backup data");
-      if ((backup.folders as unknown[]).some(item => typeof item !== "string") ||
-          (backup.streakHistory as unknown[]).some(item => typeof item !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item)) ||
-          (backup.stickers as unknown[]).some(item => typeof item !== "string")) throw new Error("Invalid backup data");
-      for (const key of ["profileName","profileCourse","photo","motto","palette","font"] as const) {
-        if (backup[key] !== undefined && typeof backup[key] !== "string") throw new Error("Invalid profile data");
-      }
-      if (typeof backup.photo === "string" && backup.photo.length > 7 * 1024 * 1024) throw new Error("Profile image is too large");
-      if (backup.mode !== "dark" && backup.mode !== "light") throw new Error("Invalid appearance settings");
-      const prefs = backup.reminders as Record<string, unknown> | undefined;
-      if (!prefs || ["all","assignment","calendar","attendance"].some(key => typeof prefs[key] !== "boolean")) throw new Error("Invalid reminder settings");
       const allowedPalettes = themes.map(item => item[0] as string);
-      if (typeof backup.palette !== "string" || !allowedPalettes.includes(backup.palette)) throw new Error("Unknown theme");
-      if (typeof backup.font !== "string" || !legacyFonts.includes(backup.font)) throw new Error("Unknown font");
+      if (!isValidDayliaBackup(data, allowedPalettes, legacyFonts)) throw new Error("Invalid backup data");
+      const backup = data as Record<string, unknown>;
+      const prefs = backup.reminders as ReminderPrefs;
       // Validate the complete payload before changing any state, so a bad file never partially restores data.
       setClasses(backup.classes as ClassItem[]);
       setRecords(backup.records as Attendance[]);
