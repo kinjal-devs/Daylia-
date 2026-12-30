@@ -24,7 +24,8 @@ export function usePersistentState<T>(key: string, initialValue: T | (() => T)) 
     try {
       window.localStorage.setItem(key, JSON.stringify(value));
     } catch {
-      // Keep the app usable if storage is disabled or the browser is full.
+      // Persistence is best-effort; keep the in-memory app usable when storage is unavailable/full.
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("daylia:storage-error", { detail: { key } }));
     }
   }, [key, value]);
 

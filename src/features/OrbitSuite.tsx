@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { CSSProperties } from "react";
 import { usePersistentState } from "../hooks/usePersistentState";
+import { isValidDayliaBackup } from "../utils/backupValidation.js";
 import { ChevronLeft, ChevronRight, Download, Folder, ImagePlus, Leaf, Plus, Trash2, Upload } from "lucide-react";
 
 type Tab = "Attendance" | "Assignments" | "Calendar" | "Notebooks" | "Streak journey" | "Profile" | "Appearance & data";
@@ -95,7 +96,38 @@ export default function OrbitSuite() {
     const payload={version:2,exportedAt:new Date().toISOString(),classes,records,assignments,folders,notebooks,notes,events,streakHistory,profileName,profileCourse,photo,motto,stickers,palette,mode,font,reminders};
     const url=URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="Daylia-student-backup.json";a.click();URL.revokeObjectURL(url);setStatusMessage("Your Daylia backup has been exported.");
   };
-  const importBackup = async (file?:File) => {if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=="object")throw new Error("Invalid backup");if(Array.isArray(data.classes))setClasses(data.classes);if(Array.isArray(data.records))setRecords(data.records);if(Array.isArray(data.assignments))setAssignments(data.assignments);if(Array.isArray(data.folders))setFolders(data.folders);if(Array.isArray(data.notebooks))setNotebooks(data.notebooks);if(Array.isArray(data.notes))setNotes(data.notes);if(Array.isArray(data.events))setEvents(data.events);if(Array.isArray(data.streakHistory))setStreakHistory(data.streakHistory);if(typeof data.profileName==="string")setProfileName(data.profileName);if(typeof data.profileCourse==="string")setProfileCourse(data.profileCourse);if(typeof data.photo==="string")setPhoto(data.photo);if(typeof data.motto==="string")setMotto(data.motto);if(Array.isArray(data.stickers))setStickers(data.stickers);if(typeof data.palette==="string")setPalette(data.palette);if(data.mode==="dark"||data.mode==="light")setMode(data.mode);if(typeof data.font==="string")setFont(data.font);if(data.reminders)setReminders(data.reminders);setStatusMessage("Backup restored successfully.");}catch{setStatusMessage("That file could not be read as a Daylia backup.");}};
+  const importBackup = async (file?:File) => {
+    if (!file) return;
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error("Backup is too large");
+      const data: unknown = JSON.parse(await file.text());
+      const allowedPalettes = themes.map(item => item[0] as string);
+      if (!isValidDayliaBackup(data, allowedPalettes, legacyFonts)) throw new Error("Invalid backup data");
+      const backup = data as Record<string, unknown>;
+      const prefs = backup.reminders as ReminderPrefs;
+      // Validate the complete payload before changing any state, so a bad file never partially restores data.
+      setClasses(backup.classes as ClassItem[]);
+      setRecords(backup.records as Attendance[]);
+      setAssignments(backup.assignments as Assignment[]);
+      setFolders(backup.folders as string[]);
+      setNotebooks(backup.notebooks as Notebook[]);
+      setNotes(backup.notes as Note[]);
+      setEvents(backup.events as CalendarEvent[]);
+      setStreakHistory(backup.streakHistory as string[]);
+      setProfileName((backup.profileName as string | undefined) ?? "Student");
+      setProfileCourse((backup.profileCourse as string | undefined) ?? "College student");
+      setPhoto((backup.photo as string | undefined) ?? "");
+      setMotto((backup.motto as string | undefined) ?? "Little steps make a lovely journey.");
+      setStickers(backup.stickers as string[]);
+      setPalette(backup.palette as string);
+      setMode(backup.mode as "dark"|"light");
+      setFont(backup.font as string);
+      setReminders(prefs as unknown as ReminderPrefs);
+      setStatusMessage("Backup restored successfully.");
+    } catch {
+      setStatusMessage("That file is not a valid Daylia v2 backup. No data was changed.");
+    }
+  };
   const markAttendance = (item:ClassItem,status:Attendance["status"]) => setRecords(old=>[...old.filter(r=>!(String(r.classId)===String(item.id)&&r.date===selectedDate)),{classId:item.id,subject:item.subject,date:selectedDate,status}]);
   const saveClass = () => {if(!classDraft.subject.trim())return;const item={...classDraft,id:editingClass??uid()};setClasses(old=>editingClass===null?[...old,item]:old.map(c=>String(c.id)===String(editingClass)?item:c));setShowClassForm(false);setEditingClass(null);setClassDraft({subject:"",day:"Monday",start:"09:00",end:"10:00",room:""});};
   const saveAssignment = () => {if(!assignmentDraft.title.trim())return;const item:Assignment={...assignmentDraft,id:editingAssignment??uid(),completed:assignments.find(a=>a.id===editingAssignment)?.completed??false};setAssignments(old=>editingAssignment?old.map(a=>a.id===editingAssignment?item:a):[...old,item]);setShowAssignmentForm(false);setEditingAssignment(null);setAssignmentDraft({title:"",subject:"",dueDate:"",folder:folderFilter==="all"?"General":folderFilter,description:""});};
@@ -106,7 +138,7 @@ export default function OrbitSuite() {
   const updatePhoto = (file?:File) => {if(!file)return;const reader=new FileReader();reader.onload=()=>setPhoto(String(reader.result??""));reader.readAsDataURL(file);};
   const tabItems:Tab[]=["Attendance","Assignments","Calendar","Notebooks","Streak journey","Profile","Appearance & data"];
 
-  return <section className={`orbit-suite ${mode==="dark"?"orbit-suite-dark":""}`} style={{"--orbit-accent":theme[1][0],"--orbit-soft":theme[1][4]??theme[1][2],"fontFamily":fontStack(font),"backgroundImage":`linear-gradient(rgba(248,243,236,.88),rgba(248,243,236,.88)),url(https://raw.githubusercontent.com/kinjal-devs/Orbit/main/images/${theme[2]})`,"backgroundSize":"cover","backgroundPosition":"center","backgroundAttachment":"fixed"} as CSSProperties}>
+  return <section className={`orbit-suite ${mode==="dark"?"orbit-suite-dark":""}`} style={{"--orbit-accent":theme[1][0],"--orbit-soft":theme[1][4]??theme[1][2],"fontFamily":fontStack(font),"backgroundImage":`linear-gradient(135deg,${theme[1][4]},${theme[1][2]},#f8f3ec)`,"backgroundSize":"cover","backgroundPosition":"center","backgroundAttachment":"fixed"} as CSSProperties}>
     <header className="orbit-suite-heading"><div><span className="orbit-kicker">YOUR STUDENT TOOLKIT</span><h1>Everything in one place.</h1><p>ORBIT's favourite study tools, now part of your Daylia space.</p></div><button className="orbit-backup-button" onClick={exportBackup}><Download size={15}/> Backup</button></header>
     <nav className="orbit-suite-tabs" aria-label="Student toolkit">{tabItems.map(item=><button key={item} className={tab===item?"active":""} onClick={()=>setTab(item)}>{item}</button>)}</nav>
 
