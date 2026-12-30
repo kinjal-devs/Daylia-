@@ -245,6 +245,8 @@ export default function FeaturePages({ page, tasks, onToggleTask, onAddTask, onU
     <div className="feature-tip"><Sparkles size={17} /><span>Your profile details currently stay in this browser session; account sync can be added with authentication later.</span></div>
   </div>;
 
+  if (page === "Attendance") return <OrbitSuite initialTab="Attendance" />;
+  if (page === "Notes") return <OrbitSuite initialTab="Notebooks" />;
   if (page === "Student toolkit") return <OrbitSuite />;
 
   return <div className="page-content feature-page"><PageIntro kicker="YOUR DAYLIA SPACE" title="A little room to grow" subtitle="Your college life, gathered in one calm space." icon={Sparkles} /><EmptyState title="This space is taking shape." description="More thoughtful tools are on their way." /></div>;
