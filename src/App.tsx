@@ -31,6 +31,8 @@ const initialTasks: DayliaTask[] = [
 
 function App() {
   const [activeNav, setActiveNav] = useState("Overview");
+  const [storageWarning, setStorageWarning] = useState(false);
+  useEffect(() => { const handleStorageError = () => setStorageWarning(true); window.addEventListener("daylia:storage-error", handleStorageError); return () => window.removeEventListener("daylia:storage-error", handleStorageError); }, []);
   const [tasks, setTasks] = usePersistentState<DayliaTask[]>("daylia.tasks.v1", initialTasks);
   const [timetable] = usePersistentState<{ id: string | number; subject: string; day: string; start: string; end: string; room: string }[]>("daylia.orbit.timetable", []);
   const [showAddTask, setShowAddTask] = useState(false);
@@ -40,8 +42,6 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [storageWarning, setStorageWarning] = useState(false);
-  useEffect(() => { const handleStorageError = () => setStorageWarning(true); window.addEventListener("daylia:storage-error", handleStorageError); return () => window.removeEventListener("daylia:storage-error", handleStorageError); }, []);
 
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const progress = Math.round((completed / tasks.length) * 100) || 0;
