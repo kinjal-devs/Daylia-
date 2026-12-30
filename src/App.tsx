@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { classesForDate, formatClassTime, getWeek, localDateKey, durationLabel } from "./utils/date.js";
 import { EmptyState, ProgressBar, SectionHeading, TaskItem } from "./components/ui";
 import FeaturePages from "./features/FeaturePages";
 import { usePersistentState } from "./hooks/usePersistentState";
@@ -27,21 +28,6 @@ const initialTasks: DayliaTask[] = [
   { id: 3, title: "Submit design assignment", course: "UI / UX Studio", time: "4:00 PM", done: true, tone: "pink" },
 ];
 
-const localDateKey = (date: Date) => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
-const formatClassTime = (value: string) => { const [hour, minute] = value.split(":").map(Number); if (!Number.isFinite(hour) || !Number.isFinite(minute)) return value; const suffix = hour >= 12 ? "PM" : "AM"; return `${String(hour % 12 || 12).padStart(2,"0")}:${String(minute).padStart(2,"0")} ${suffix}`; };
-const getWeek = (today: Date) => {
-  const start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-  return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(start);
-    date.setDate(start.getDate() + index);
-    return {
-      day: date.toLocaleDateString(undefined, { weekday: "short" }).toUpperCase(),
-      date: localDateKey(date),
-      number: date.getDate(),
-    };
-  });
-};
 
 function App() {
   const [activeNav, setActiveNav] = useState("Overview");
@@ -54,19 +40,17 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [quickSearch, setQuickSearch] = useState("");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [storageWarning, setStorageWarning] = useState(false);
+  useEffect(() => { const handleStorageError = () => setStorageWarning(true); window.addEventListener("daylia:storage-error", handleStorageError); return () => window.removeEventListener("daylia:storage-error", handleStorageError); }, []);
 
   const completed = useMemo(() => tasks.filter((task) => task.done).length, [tasks]);
   const progress = Math.round((completed / tasks.length) * 100) || 0;
   const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
   const week = getWeek(new Date());
   const selectedDate = new Date(selectedDay + "T12:00:00");
-  const selectedSchedule = timetable.filter(item => item.day === selectedDate.toLocaleDateString("en-US", { weekday: "long" })).sort((a,b) => a.start.localeCompare(b.start)).map(item => {
-    const [startHour, startMinute] = item.start.split(":").map(Number);
-    const [endHour, endMinute] = item.end.split(":").map(Number);
-    const minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-    const formatted = formatClassTime(item.start);
-    return { time: formatted.replace(/ (AM|PM)$/, ""), period: formatted.slice(-2), title: item.subject, detail: item.room ? `Class · ${item.room}` : "Class · Room not set", duration: minutes > 0 ? minutes >= 60 ? `${Math.floor(minutes / 60)} hr${minutes % 60 ? ` ${minutes % 60} min` : ""}` : `${minutes} min` : "", tone: "lavender" };
-  });
+  const selectedSchedule = classesForDate(timetable, selectedDate).map(item => { const formatted = formatClassTime(item.start); return { time: formatted.replace(/ (AM|PM)$/, ""), period: formatted.slice(-2), title: item.subject, detail: item.room ? "Class · " + item.room : "Class · Room not set", duration: durationLabel(item.start, item.end), tone: "lavender" }; });
+  const now = new Date();
+  const nextClass = classesForDate(timetable, now).find(item => item.start > String(now.getHours()).padStart(2,"0") + ":" + String(now.getMinutes()).padStart(2,"0"));
 
   const addTask = () => {
     if (!newTask.trim()) return;
@@ -108,6 +92,7 @@ function App() {
 
   return (
     <div className="app-shell">
+      {storageWarning && <div className="storage-warning" role="alert"><span>Your browser could not save the latest changes. Free up browser storage or export a backup.</span><button onClick={() => setStorageWarning(false)} aria-label="Dismiss storage warning">×</button></div>}
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
         <div className="brand-lockup">
           <div className="brand-mark">d.</div>
@@ -191,8 +176,8 @@ function App() {
             </article>
             <article className="stat-card stat-blue">
               <div className="stat-top"><span className="stat-icon"><Clock3 size={18} /></span><span className="stat-label">NEXT UP</span></div>
-              <div className="stat-value next-value">11:30 <span>AM</span></div>
-              <div className="stat-foot">Data Structures · Room 204</div>
+              <div className="stat-value next-value">{nextClass ? formatClassTime(nextClass.start).replace(/ (AM|PM)$/, "") : "—"} <span>{nextClass ? formatClassTime(nextClass.start).slice(-2) : ""}</span></div>
+              <div className="stat-foot">{nextClass ? nextClass.subject + (nextClass.room ? " · " + nextClass.room : "") : "No more classes today"}</div>
               <div className="stat-decoration clock-decoration">◷</div>
             </article>
           </section>
