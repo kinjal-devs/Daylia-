@@ -106,8 +106,16 @@ export default function OrbitSuite() {
       if (backup.version !== 2 || arrayKeys.some(key => !Array.isArray(backup[key]))) throw new Error("Unsupported backup format");
       const objectArrays = ["classes","records","assignments","notebooks","notes","events"] as const;
       if (objectArrays.some(key => (backup[key] as unknown[]).some(item => !item || typeof item !== "object" || Array.isArray(item)))) throw new Error("Invalid backup data");
+      const hasStrings = (value: unknown, keys: string[]) => !!value && typeof value === "object" && keys.every(key => typeof (value as Record<string, unknown>)[key] === "string");
+      const hasId = (value: unknown) => !!value && typeof value === "object" && (typeof (value as Record<string, unknown>).id === "string" || typeof (value as Record<string, unknown>).id === "number");
+      if ((backup.classes as unknown[]).some(item => !hasId(item) || !hasStrings(item, ["subject","day","start","end","room"])) ||
+          (backup.records as unknown[]).some(item => !hasStrings(item, ["subject","date"]) || !("classId" in (item as object)) || !["Present","Absent","Cancelled"].includes(String((item as Record<string, unknown>).status))) ||
+          (backup.assignments as unknown[]).some(item => !hasStrings(item, ["id","title","subject","dueDate","folder","description"]) || typeof (item as Record<string, unknown>).completed !== "boolean") ||
+          (backup.notebooks as unknown[]).some(item => !hasStrings(item, ["id","name"])) ||
+          (backup.notes as unknown[]).some(item => !hasStrings(item, ["id","notebookId","title","content","updatedAt"]) || typeof (item as Record<string, unknown>).pinned !== "boolean") ||
+          (backup.events as unknown[]).some(item => !hasStrings(item, ["id","title","date","category","description"]))) throw new Error("Invalid backup data");
       if ((backup.folders as unknown[]).some(item => typeof item !== "string") ||
-          (backup.streakHistory as unknown[]).some(item => typeof item !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(item)) ||
+          (backup.streakHistory as unknown[]).some(item => typeof item !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(item)) ||
           (backup.stickers as unknown[]).some(item => typeof item !== "string")) throw new Error("Invalid backup data");
       for (const key of ["profileName","profileCourse","photo","motto","palette","font"] as const) {
         if (backup[key] !== undefined && typeof backup[key] !== "string") throw new Error("Invalid profile data");
@@ -128,10 +136,10 @@ export default function OrbitSuite() {
       setNotes(backup.notes as Note[]);
       setEvents(backup.events as CalendarEvent[]);
       setStreakHistory(backup.streakHistory as string[]);
-      setProfileName(backup.profileName as string ?? "Student");
-      setProfileCourse(backup.profileCourse as string ?? "College student");
-      setPhoto(backup.photo as string ?? "");
-      setMotto(backup.motto as string ?? "Little steps make a lovely journey.");
+      setProfileName((backup.profileName as string | undefined) ?? "Student");
+      setProfileCourse((backup.profileCourse as string | undefined) ?? "College student");
+      setPhoto((backup.photo as string | undefined) ?? "");
+      setMotto((backup.motto as string | undefined) ?? "Little steps make a lovely journey.");
       setStickers(backup.stickers as string[]);
       setPalette(backup.palette as string);
       setMode(backup.mode as "dark"|"light");
