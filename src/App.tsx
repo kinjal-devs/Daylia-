@@ -60,7 +60,13 @@ function App() {
   const visibleTasks = tasks.filter((task) => `${task.title} ${task.course}`.toLowerCase().includes(quickSearch.toLowerCase()));
   const week = getWeek(new Date());
   const selectedDate = new Date(selectedDay + "T12:00:00");
-  const selectedSchedule = timetable.filter(item => item.day === selectedDate.toLocaleDateString("en-US", { weekday: "long" })).sort((a,b) => a.start.localeCompare(b.start)).map(item => ({ time: formatClassTime(item.start).replace(/ (AM|PM)$/,""), period: formatClassTime(item.start).slice(-2), title: item.subject, detail: item.room ? `Class · ${item.room}` : "Class · Room not set", duration: item.end && item.start ? `${Math.max(0, Math.round((Number(item.end.slice(0,2))*60+Number(item.end.slice(3,5)-Number(item.start.slice(0,2))*60-Number(item.start.slice(3,5))))/60*10)/10)} hr` : "", tone: "lavender" }));
+  const selectedSchedule = timetable.filter(item => item.day === selectedDate.toLocaleDateString("en-US", { weekday: "long" })).sort((a,b) => a.start.localeCompare(b.start)).map(item => {
+    const [startHour, startMinute] = item.start.split(":").map(Number);
+    const [endHour, endMinute] = item.end.split(":").map(Number);
+    const minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
+    const formatted = formatClassTime(item.start);
+    return { time: formatted.replace(/ (AM|PM)$/, ""), period: formatted.slice(-2), title: item.subject, detail: item.room ? `Class · ${item.room}` : "Class · Room not set", duration: minutes > 0 ? minutes >= 60 ? `${Math.floor(minutes / 60)} hr${minutes % 60 ? ` ${minutes % 60} min` : ""}` : `${minutes} min` : "", tone: "lavender" };
+  });
 
   const addTask = () => {
     if (!newTask.trim()) return;
